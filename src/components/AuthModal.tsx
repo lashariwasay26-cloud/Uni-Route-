@@ -192,13 +192,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
 
     try {
       if (isSupabase && supabase) {
-        const { error: oAuthError } = await supabase.auth.signInWithOAuth({
+        const { data, error: oAuthError } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: {
             redirectTo: window.location.origin,
+            skipBrowserRedirect: true,
           }
         });
         if (oAuthError) throw oAuthError;
+
+        if (data?.url) {
+          const authWindow = window.open(
+            data.url,
+            'uniroute_google_signin_popup',
+            'width=600,height=700,status=no,resizable=yes,scrollbars=yes'
+          );
+
+          if (!authWindow) {
+            setError('Popup blocked! Please allow popups for this site to sign in with Google.');
+          } else {
+            setSuccess('Google sign-in window opened. Please complete your sign-in.');
+          }
+        } else {
+          throw new Error('Could not generate Google sign-in URL.');
+        }
       } else {
         // Mock Google Sign-In
         await new Promise((resolve) => setTimeout(resolve, 1000));

@@ -142,6 +142,16 @@ export default function App() {
           syncDrillDataFromSupabase(session.user.id).catch(() => {});
           fetchSavedUniversityIds(session.user.id).catch(() => {});
           loadSatPracticeProgress(session.user.id).catch(() => {});
+
+          // If this is an OAuth popup callback, notify parent and close
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS' }, '*');
+              window.close();
+            } catch (e) {
+              console.warn('Failed to notify parent window:', e);
+            }
+          }
         }
         setAuthLoading(false);
       }).catch(() => {
@@ -159,6 +169,16 @@ export default function App() {
           loadSatPracticeProgress(session.user.id).catch(() => {});
           if (typeof window !== 'undefined') {
             window.dispatchEvent(new CustomEvent('uniroute-auth-change', { detail: { user: session.user } }));
+          }
+
+          // If this is an OAuth popup callback, notify parent and close
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS' }, '*');
+              window.close();
+            } catch (e) {
+              console.warn('Failed to notify parent window:', e);
+            }
           }
         } else {
           setUser(null);
@@ -184,6 +204,33 @@ export default function App() {
       setAuthLoading(false);
     }
   }, []);
+
+  // Set up message listener for OAuth Popup completion
+  useEffect(() => {
+    const handleOAuthMessage = async (event: MessageEvent) => {
+      // Validate origin
+      const origin = event.origin;
+      if (!origin.endsWith('.run.app') && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
+        return;
+      }
+      
+      if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+        console.log('Google OAuth successful via popup postMessage!');
+        if (isSupabaseConfigured() && supabase) {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session && session.user) {
+            const userObj = { email: session.user.email || '', id: session.user.id };
+            setUser(userObj);
+            handleAuthSuccess(userObj);
+            setIsAuthModalOpen(false);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('message', handleOAuthMessage);
+    return () => window.removeEventListener('message', handleOAuthMessage);
+  }, [pendingAuthTarget, user]);
 
   const handleProtectedNavigate = (target: NavigationTarget, message?: string) => {
     if (target.view === 'home') {

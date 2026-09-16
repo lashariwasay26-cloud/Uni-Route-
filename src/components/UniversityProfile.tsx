@@ -145,75 +145,75 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         
         {/* 2. UNIVERSITY HERO SECTION */}
-        <section className="bg-white rounded-[32px] p-6 sm:p-10 border border-slate-200/90 shadow-[0_10px_35px_rgba(0,0,0,0.04)] mb-8 relative overflow-hidden">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 relative z-10">
+        <section className="bg-white rounded-2xl sm:rounded-[32px] p-4 sm:p-8 md:p-10 border border-slate-200/90 shadow-[0_4px_25px_rgba(0,0,0,0.03)] mb-6 sm:mb-8 relative overflow-hidden">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-5 sm:gap-6 relative z-10">
             
-            <div className="flex items-start gap-5">
+            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
               {/* University Logo Badge */}
               {(() => {
                 const logoInfo = getUniversityLogo(university);
                 return (
                   <div
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex items-center justify-center font-black shadow-md shrink-0 text-white select-none overflow-hidden"
+                    className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl flex items-center justify-center font-black shadow-sm shrink-0 text-white select-none overflow-hidden"
                     style={logoInfo.logoStyle}
                   >
-                    <span className={`${logoInfo.logoText.length > 4 ? 'text-sm sm:text-base tracking-normal' : logoInfo.logoText.length === 4 ? 'text-base sm:text-lg tracking-tight' : 'text-xl sm:text-2xl tracking-wider'} font-black leading-none text-white drop-shadow-xs`}>
+                    <span className={`${logoInfo.logoText.length > 4 ? 'text-xs sm:text-base tracking-normal' : logoInfo.logoText.length === 4 ? 'text-sm sm:text-lg tracking-tight' : 'text-lg sm:text-2xl tracking-wider'} font-black leading-none text-white drop-shadow-xs`}>
                       {logoInfo.logoText}
                     </span>
                   </div>
                 );
               })()}
 
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-extrabold tracking-wider uppercase mb-2">
-                  <Building2 className="w-3.5 h-3.5" />
+              <div className="space-y-1 sm:space-y-1.5">
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-100/80 text-indigo-700 text-[10px] font-extrabold tracking-wider uppercase">
+                  <Building2 className="w-3 h-3" />
                   UNIVERSITY PROFILE
                 </div>
 
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-950 tracking-tight flex items-center gap-2">
+                <h1 className="text-lg sm:text-2xl md:text-4xl font-extrabold text-slate-950 tracking-tight flex items-center gap-1.5 flex-wrap">
                   <span>{university.universityName}</span>
-                  <span className="text-2xl">{university.flag}</span>
+                  <span className="text-lg sm:text-2xl">{university.flag}</span>
                 </h1>
 
-                <p className="text-slate-600 text-xs sm:text-sm font-medium mt-1 flex items-center gap-1.5">
-                  <Globe className="w-4 h-4 text-slate-400" />
+                <p className="text-slate-600 text-[11px] sm:text-sm font-medium flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-slate-400" />
                   {university.location}
                 </p>
 
-                <p className="text-slate-500 text-xs font-semibold mt-1">
+                <p className="text-slate-500 text-[10px] sm:text-xs font-semibold">
                   Founded in {university.foundingYear || '1636'} • Higher Education Institution
                 </p>
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center gap-3 mt-5">
+                <div className="flex flex-wrap items-center gap-2 pt-1.5 sm:pt-2">
                   <button
                     onClick={handleToggleBookmark}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition-all shadow-sm cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-[11px] font-bold transition-all shadow-2xs cursor-pointer ${
                       isBookmarked
                         ? 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-950'
                     }`}
                   >
-                    <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-amber-500 text-amber-500' : 'text-slate-500'}`} />
-                    <span>{isBookmarked ? 'Saved in Shortlist' : 'Save University'}</span>
+                    <Bookmark className={`w-3 h-3 ${isBookmarked ? 'fill-amber-500 text-amber-500' : 'text-slate-500'}`} />
+                    <span>{isBookmarked ? 'Saved' : 'Save University'}</span>
                   </button>
 
                   <a
                     href={`https://google.com/search?q=${encodeURIComponent(university.universityName + ' official website admissions')}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
                   >
                     <span>Official Website</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
               </div>
             </div>
 
             {/* Ranking Box */}
-            <div className="bg-slate-950 text-white rounded-2xl p-5 border border-slate-800 text-center md:text-right shrink-0 min-w-[160px]">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block mb-1">
+            <div className="bg-slate-950 text-white rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-slate-800 text-center md:text-right shrink-0 w-full md:w-auto md:min-w-[160px] max-w-full md:max-w-[280px]">
+              <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block mb-0.5 sm:mb-1">
                 {university.id === 'pak-uni-023'
                   ? 'THE WORLD & QS ASIA'
                   : university.id === 'pak-uni-024'
@@ -224,7 +224,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                   ? 'U.S. NEWS GLOBAL RANKING'
                   : 'QS WORLD RANKING'}
               </span>
-              <strong className="text-3xl font-black tracking-tight text-white block">
+              <strong className="text-base sm:text-lg md:text-3xl font-black tracking-tight text-white block leading-snug break-words">
                 {university.id === 'pak-uni-013'
                   ? '#791–800'
                   : university.id === 'pak-uni-015'
@@ -237,7 +237,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                   ? university.ranking.split('|')[0].trim()
                   : university.ranking}
               </strong>
-              <span className="text-[11px] text-indigo-300 font-semibold block mt-1">
+              <span className="text-[10px] sm:text-[11px] text-indigo-300 font-semibold block mt-0.5 sm:mt-1 leading-snug">
                 {university.id === 'pak-uni-013' 
                   ? '#201 in Engineering & Technology' 
                   : university.id === 'pak-uni-015' 
@@ -254,36 +254,36 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
         </section>
 
         {/* 3. AT A GLANCE FACTS BAR */}
-        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.02)] mb-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 text-center divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-          <div className="pt-2 sm:pt-0 px-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Founded</span>
+        <section className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.01)] mb-6 sm:mb-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-4 text-center divide-y-0 sm:divide-x divide-slate-100">
+          <div className="py-1.5 sm:py-0 px-1">
+            <span className="text-[9px] sm:text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Founded</span>
             <strong className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5 break-words">{university.foundingYear || '1636'}</strong>
           </div>
 
-          <div className="pt-2 sm:pt-0 px-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Acceptance Rate</span>
+          <div className="py-1.5 sm:py-0 px-1 border-t sm:border-t-0 border-slate-50">
+            <span className="text-[9px] sm:text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Acceptance Rate</span>
             <strong className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5 leading-tight break-words">{university.acceptanceRate}</strong>
           </div>
 
-          <div className="pt-2 sm:pt-0 px-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Annual Tuition</span>
+          <div className="py-1.5 sm:py-0 px-1 border-t sm:border-t-0 border-slate-50">
+            <span className="text-[9px] sm:text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Annual Tuition</span>
             <strong className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5 break-words">{stripCurrency(university.tuitionFee)}</strong>
           </div>
 
-          <div className="pt-2 sm:pt-0 px-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">
+          <div className="py-1.5 sm:py-0 px-1 border-t sm:border-t-0 border-slate-50">
+            <span className="text-[9px] sm:text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">
               {university.minSat?.toLowerCase().includes('optional') || university.minSat?.toLowerCase().includes('test') ? 'SAT / ACT' : 'SAT Target'}
             </span>
             <strong className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5 break-words">{university.minSat || 'Optional'}</strong>
           </div>
 
-          <div className="pt-2 sm:pt-0 px-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">IELTS Score</span>
+          <div className="py-1.5 sm:py-0 px-1 border-t sm:border-t-0 border-slate-50">
+            <span className="text-[9px] sm:text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">IELTS Score</span>
             <strong className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5 break-words">{university.minIelts || '6.5+'}</strong>
           </div>
 
-          <div className="pt-2 sm:pt-0 px-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Location</span>
+          <div className="py-1.5 sm:py-0 px-1 border-t sm:border-t-0 border-slate-50">
+            <span className="text-[9px] sm:text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">Location</span>
             <strong className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5 break-words">{university.country}</strong>
           </div>
         </section>
@@ -456,16 +456,16 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
             )}
             
             {/* 01. ABOUT THE UNIVERSITY */}
-            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
+            <section className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
+                <div className="text-[10px] sm:text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
                   01. ABOUT THE UNIVERSITY
                 </div>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-slate-950 tracking-tight">
                 Comprehensive Overview
               </h2>
-              <div className="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-4">
+              <div className="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-3 sm:space-y-4">
                 {university.overviewLong ? (
                   university.overviewLong.split('\n\n').map((paragraph, idx) => (
                     <p key={idx}>{paragraph}</p>
@@ -487,18 +487,18 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
             </section>
 
             {/* 02. RANKINGS & RECOGNITION */}
-            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
-              <div className="text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
+            <section className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 sm:space-y-4">
+              <div className="text-[10px] sm:text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
                 02. RANKINGS & RECOGNITION
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-slate-950 tracking-tight">
                 Global & Subject Rankings
               </h2>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="p-3 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-col justify-between space-y-2 sm:space-y-3">
                   <div>
-                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase tracking-wider">
+                    <span className="text-[10px] sm:text-[11px] font-extrabold text-slate-400 block uppercase tracking-wider">
                       {university.id === 'pak-uni-023'
                         ? 'THE World & QS Asia Ranking'
                         : university.id === 'pak-uni-024'
@@ -509,7 +509,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                         ? 'Global & National Ranking'
                         : 'QS World / Global Ranking'}
                     </span>
-                    <strong className="text-lg sm:text-xl font-black text-slate-900 block mt-1 leading-snug break-words">{university.ranking}</strong>
+                    <strong className="text-sm sm:text-base md:text-lg font-black text-slate-900 block mt-1 leading-snug break-words">{university.ranking}</strong>
                   </div>
                   <p className="text-xs text-slate-500 leading-relaxed">
                     {university.id === 'pak-uni-023'
@@ -524,9 +524,9 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between space-y-3">
+                <div className="p-3 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-col justify-between space-y-2 sm:space-y-3">
                   <div>
-                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase tracking-wider">
+                    <span className="text-[10px] sm:text-[11px] font-extrabold text-slate-400 block uppercase tracking-wider">
                       {university.qsSubjectRankings?.includes('US News') ? 'US News Subject Rankings' : 
                        university.qsSubjectRankings?.includes('THE') ? 'THE & Global Subject Discipline Rankings' :
                        university.qsSubjectRankings?.includes('Key Strategic') ? 'Key Strategic Specialty Rankings' : 
@@ -546,41 +546,41 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
               </div>
 
               {university.rankingSource && (
-                <div className="mt-3 px-4 py-2.5 rounded-xl bg-slate-100/80 border border-slate-200/80 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 text-slate-700 font-medium">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="mt-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-100/80 border border-slate-200/80 flex items-center justify-between gap-3 text-[11px] sm:text-xs">
+                  <div className="flex items-center gap-1.5 text-slate-700 font-medium">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     <span><strong className="text-slate-900">Audited Official Source:</strong> {university.rankingSource}</span>
                   </div>
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60 uppercase shrink-0">
-                    Verified QS Official
+                  <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 uppercase shrink-0">
+                    Verified
                   </span>
                 </div>
               )}
             </section>
 
             {/* 03. ACADEMICS & TOP PROGRAMS */}
-            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
-              <div className="text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
+            <section className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 sm:space-y-4">
+              <div className="text-[10px] sm:text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
                 03. ACADEMICS
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-slate-950 tracking-tight">
                 Top 5 Programs
               </h2>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {(university.topProgramsList || defaultPrograms).map((program, idx) => (
-                  <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-4">
-                    <span className="text-xs font-black text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 shrink-0">
+                  <div key={idx} className="p-3 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/60 flex items-start gap-3">
+                    <span className="text-[11px] font-black text-indigo-600 px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-100/50 shrink-0 mt-0.5">
                       0{idx + 1}
                     </span>
-                    <div>
+                    <div className="space-y-0.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm font-bold text-slate-900">{program.name}</h3>
-                        <span className="text-[10px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+                        <h3 className="text-xs sm:text-sm font-bold text-slate-900">{program.name}</h3>
+                        <span className="text-[9px] font-extrabold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
                           {program.ranking}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">{program.description}</p>
+                      <p className="text-[11px] sm:text-xs text-slate-500">{program.description}</p>
                     </div>
                   </div>
                 ))}
@@ -588,11 +588,11 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
             </section>
 
             {/* 04. ADMISSIONS & TESTING */}
-            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
-              <div className="text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
+            <section className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 sm:space-y-4">
+              <div className="text-[10px] sm:text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
                 04. ADMISSIONS & TESTING REQUIREMENTS
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-slate-950 tracking-tight">
                 {isUK 
                   ? 'Admissions, SAT, IELTS & UCAS' 
                   : isUS 
@@ -600,20 +600,20 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                   : 'Admissions, SAT & IELTS Requirements'}
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <span className="text-[11px] font-bold text-slate-400 block uppercase">Acceptance Rate</span>
-                  <strong className="text-lg font-black text-slate-900 block mt-1">{university.acceptanceRate}</strong>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="p-3 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/60">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 block uppercase">Acceptance Rate</span>
+                  <strong className="text-sm sm:text-base md:text-lg font-extrabold sm:font-black text-slate-900 block mt-1">{university.acceptanceRate}</strong>
                   <p className="text-xs text-slate-500 mt-1">Undergraduate admission rate across regular and early applicant pools.</p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <span className="text-[11px] font-bold text-slate-400 block uppercase">SAT / ACT Requirement & Policy</span>
+                <div className="p-3 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/60">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 block uppercase">SAT / ACT Requirement & Policy</span>
                   {(() => {
                     const satInfo = getSatSummary(university);
                     return (
                       <>
-                        <strong className="text-lg font-black text-slate-950 block mt-1">
+                        <strong className="text-sm sm:text-base md:text-lg font-extrabold sm:font-black text-slate-950 block mt-1">
                           {satInfo.headline}
                         </strong>
                         <p className="text-xs text-slate-500 mt-1 leading-relaxed">
@@ -624,9 +624,9 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                   })()}
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <span className="text-[11px] font-bold text-slate-400 block uppercase">IELTS & TOEFL Language Testing</span>
-                  <strong className="text-base sm:text-lg font-black text-slate-900 block mt-1">
+                <div className="p-3 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/60">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 block uppercase">IELTS & TOEFL Language Testing</span>
+                  <strong className="text-xs sm:text-sm md:text-base font-extrabold sm:font-black text-slate-900 block mt-1">
                     {university.minIelts?.toLowerCase().includes('exempt') || university.toeflRequirement?.toLowerCase().includes('exempt') || university.toeflRequirement?.toLowerCase().includes('waived')
                       ? 'Exempt for National Stream Applicants'
                       : university.toeflRequirement
@@ -642,15 +642,15 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <span className="text-[11px] font-bold text-slate-400 block uppercase">
+                <div className="p-3 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/60">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 block uppercase">
                     {isUK 
                       ? 'UCAS & APPLICATION PORTAL' 
                       : isUS 
                       ? 'COMMON APP & APPLICATION PORTAL' 
                       : 'APPLICATION PORTAL & REQUIREMENTS'}
                   </span>
-                  <strong className="text-lg font-black text-indigo-700 block mt-1">
+                  <strong className="text-sm sm:text-base md:text-lg font-extrabold sm:font-black text-indigo-700 block mt-1">
                     {isUK 
                       ? 'UCAS Portal Required' 
                       : isUS 
@@ -662,7 +662,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
               </div>
 
               {countryUpper.includes('PAKISTAN') && (
-                <div className="mt-6 p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100/80 space-y-4">
+                <div className="mt-4 p-4 rounded-xl bg-indigo-50/40 border border-indigo-100/60 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <h3 className="text-xs font-black text-indigo-950 uppercase tracking-wider">
@@ -696,7 +696,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                     </div>
                   </div>
 
-                  <div className="bg-white p-4 rounded-xl border border-indigo-100/60 text-xs space-y-3">
+                  <div className="bg-white p-3 sm:p-4 rounded-xl border border-indigo-100/60 text-xs space-y-3">
                     {university.id === 'pak-uni-003' ? ( // COMSATS
                       activeCycle === 'fall' ? (
                         <div className="space-y-2">
@@ -1012,31 +1012,31 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
             </section>
 
             {/* 05. COST & FINANCIAL AID */}
-            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
-              <div className="text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
+            <section className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 sm:space-y-4">
+              <div className="text-[10px] sm:text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
                 05. FINANCIALS & SCHOLARSHIPS
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-slate-950 tracking-tight">
                 Tuition, Financial Aid & Scholarships
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <span className="text-[11px] font-bold text-slate-400 block uppercase">Annual Tuition</span>
-                  <strong className="text-lg font-black text-slate-900 block mt-1">{university.tuitionFee}</strong>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="p-3 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/60">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 block uppercase">Annual Tuition</span>
+                  <strong className="text-sm sm:text-base md:text-lg font-extrabold sm:font-black text-slate-900 block mt-1">{university.tuitionFee}</strong>
                   <p className="text-xs text-slate-500 mt-1">Official annual undergraduate tuition fee.</p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <span className="text-[11px] font-bold text-slate-400 block uppercase">Financial Aid Policy Type</span>
-                  <strong className="text-lg font-black text-emerald-700 block mt-1">{university.financialAidType}</strong>
+                <div className="p-3 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/60">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 block uppercase">Financial Aid Policy Type</span>
+                  <strong className="text-sm sm:text-base md:text-lg font-extrabold sm:font-black text-emerald-700 block mt-1">{university.financialAidType}</strong>
                   <p className="text-xs text-slate-500 mt-1">Need-based vs merit-based evaluation framework.</p>
                 </div>
               </div>
 
               {university.financialAidDetails && (
-                <div className="p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200/90 space-y-1.5">
-                  <span className="text-[11px] font-extrabold uppercase text-emerald-800 tracking-wider">
+                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/60 space-y-1">
+                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase text-emerald-800 tracking-wider">
                     Official Financial Aid Policy & Thresholds
                   </span>
                   <p className="text-xs sm:text-sm text-emerald-950 font-medium leading-relaxed">
@@ -1552,67 +1552,67 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
           <aside className="space-y-6">
             
             {/* 06. SCHOLARSHIPS CARDS */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
+            <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
+                <div className="text-[10px] sm:text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">
                   06. AVAILABLE SCHOLARSHIPS
                 </div>
                 {university.allScholarshipsList && (
-                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase tracking-wider">
+                  <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase tracking-wider">
                     {university.allScholarshipsList.length} Scholarships
                   </span>
                 )}
               </div>
 
-              <h2 className="text-lg font-extrabold text-slate-950 tracking-tight">
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-950 tracking-tight">
                 Scholarships & Funding Opportunities
               </h2>
 
               {countryUpper.includes('PAKISTAN') && (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-1.5 shadow-sm">
-                  <div className="flex items-center gap-2 text-amber-900 font-extrabold">
-                    <span className="p-1 rounded-lg bg-amber-100 text-amber-900 shrink-0">⚠️</span>
-                    <span>STRICT DUAL-FUNDING BAN (DOUBLE-DIPPING)</span>
+                <div className="p-3 sm:p-4 rounded-xl bg-amber-50/50 border border-amber-200/60 text-amber-950 text-xs space-y-1 shadow-sm">
+                  <div className="flex items-center gap-1.5 text-amber-900 font-extrabold">
+                    <span className="p-0.5 rounded bg-amber-100 text-amber-900 shrink-0 text-[10px]">⚠️</span>
+                    <span className="text-[10px] tracking-wider uppercase font-black">STRICT DUAL-FUNDING BAN (DOUBLE-DIPPING)</span>
                   </div>
-                  <p className="leading-relaxed font-medium text-slate-700">
+                  <p className="leading-relaxed font-medium text-slate-700 text-[11px]">
                     National regulations and provincial bodies (PEEF, BEEF, SEEF, HEC, WWF) enforce a <strong>strict zero-tolerance policy against dual-funding</strong>. If a student is caught receiving financial aid from both an internal university fund and an external government agency, <strong>both scholarships are canceled immediately</strong>, and the student must refund the entire disbursed amount under severe disciplinary penalty.
                   </p>
                 </div>
               )}
 
               {university.allScholarshipsList && university.allScholarshipsList.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {university.allScholarshipsList.map((scholarship, idx) => (
                     <div
                       key={scholarship.id || idx}
-                      className="p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/40 border border-slate-200 hover:border-indigo-200 transition-all space-y-3"
+                      className="p-3 sm:p-4 rounded-xl bg-slate-50/80 hover:bg-indigo-50/40 border border-slate-200 hover:border-indigo-200 transition-all space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2">
-                          <div className="p-1.5 rounded-xl bg-indigo-100 text-indigo-700 shrink-0 mt-0.5">
-                            <Award className="w-4 h-4" />
+                          <div className="p-1.5 rounded-lg bg-indigo-100 text-indigo-700 shrink-0 mt-0.5">
+                            <Award className="w-3.5 h-3.5" />
                           </div>
                           <div>
                             <h3 className="text-xs font-black text-slate-950 leading-snug">
                               {scholarship.title}
                             </h3>
-                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                              <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
+                            <div className="flex flex-wrap items-center gap-1 mt-1">
+                              <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded ${
                                 scholarship.coverage === 'Full Ride'
-                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200/60'
                                   : scholarship.coverage === 'Full Tuition'
-                                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                                  : 'bg-indigo-100 text-indigo-800 border border-indigo-200'
+                                  ? 'bg-blue-100 text-blue-800 border border-blue-200/60'
+                                  : 'bg-indigo-100 text-indigo-800 border border-indigo-200/60'
                               }`}>
                                 {scholarship.coverage}
                               </span>
 
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
                                 scholarship.requiresSeparateApp
-                                  ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                                  : 'bg-slate-200 text-slate-800 border border-slate-300'
+                                  ? 'bg-amber-100 text-amber-900 border border-amber-200/60'
+                                  : 'bg-slate-200 text-slate-800 border border-slate-300/60'
                               }`}>
-                                {scholarship.requiresSeparateApp ? 'Separate App Required' : 'Automatic Consideration'}
+                                {scholarship.requiresSeparateApp ? 'Separate App Required' : 'Automatic'}
                               </span>
                             </div>
                           </div>
@@ -1620,104 +1620,104 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                       </div>
 
                       {scholarship.title?.toLowerCase().includes('alumni') && university.id === 'pak-uni-012' && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-800 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">⚠️</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-800 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">⚠️</span>
                           <span>Disqualified for Freshmen. Applications open from 2nd year onwards (Requires CGPA ≥ 2.50).</span>
                         </div>
                       )}
 
                       {scholarship.title?.toLowerCase().includes('honhaar') && (university.id === 'pak-uni-013' || university.id === 'pak-uni-015') && (
-                        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">🌟</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">🌟</span>
                           <span>CM Punjab Honhaar: Family income &lt; PKR 300k/mo (E-Stamp Affidavit). Min 70% entry aggregate required.</span>
                         </div>
                       )}
 
                       {scholarship.title?.toLowerCase().includes('bait-ul-mal') && (university.id === 'pak-uni-013' || university.id === 'pak-uni-015') && (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">⚠️</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">⚠️</span>
                           <span>Government Servant Ban: Parents cannot be regular government employees. Terminated if on academic warning.</span>
                         </div>
                       )}
 
                       {scholarship.title?.toLowerCase().includes('burewala') && university.id === 'pak-uni-015' && (
-                        <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-black text-blue-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">💎</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-[11px] font-black text-blue-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">💎</span>
                           <span>Sub-Campus Restriction: Exclusively awarded to top 20 B.Sc. Agriculture students at Burewala sub-campus.</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-020' && scholarship.id === 'umt-sch-1' && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">🚨</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">🚨</span>
                           <span>TUITION-ONLY CLAUSE: Applies strictly to base tuition. Miscellaneous charges (PKR 21,000/sem) are completely excluded and must be paid out-of-pocket by every student, including 100% full-ride toppers.</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-020' && scholarship.id === 'umt-sch-2' && (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">📄</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">📄</span>
                           <span>LEGAL SURETY BOND: Operates as an interest-free Qarz-e-Hasna loan requiring legal stamp paper guarantee bond from parent/guardian, with structured repayment installments post-graduation.</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-022' && scholarship.id === 'uol-sch-1' && (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">⚠️</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">⚠️</span>
                           <span>SFAO 50% DEPOSIT MANDATE: Students must deposit 50% tuition + registration fee upfront before financial aid review files are accepted. Retention: Minimum 3.00 SGPA (2.99 causes total revocation).</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-022' && scholarship.id === 'uol-sch-4' && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">⚠️</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">⚠️</span>
                           <span>PERMANENT TERMINATION TRAP: 10% kinship concession terminates immediately the moment the primary enrolled kin graduates, withdraws, or drops out.</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-022' && scholarship.id === 'uol-sch-5' && (
-                        <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-300 text-[11px] font-black text-slate-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">🚫</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-[11px] font-black text-slate-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">🚫</span>
                           <span>CLINICAL EXCLUSION: Strictly excludes all MBBS, BDS, and clinical dental streams under University College of Medicine & Dentistry (UCMD).</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-023' && scholarship.id === 'gcul-sch-1' && (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">🔒</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">🔒</span>
                           <span>HARD INCOME CAP: Household verified monthly income must sit strictly under PKR 70,000/month to pass panel screening. Closes September 15 annually.</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-023' && scholarship.id === 'gcul-sch-4' && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">🚫</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">🚫</span>
                           <span>FIRST-SEMESTER EXCLUSION LOCK: Freshmen are strictly barred from applying for internal institutional financial aid during their 1st semester. Applications open from 2nd semester onwards (CGPA ≥ 2.50).</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-023' && scholarship.id === 'gcul-sch-6' && (
-                        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">🌟</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">🌟</span>
                           <span>PUNJAB CM HONHAAR FULL RIDE: Family income &lt; PKR 300,000/month (E-Stamp affidavit). Requires ≥ 70% intermediate marks in sciences, and minimum 2.75 CGPA retention floor.</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-024' && scholarship.id === 'uett-sch-1' && (
-                        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">⚠️</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">⚠️</span>
                           <span>PUNJAB CM HONHAAR FULL RIDE: Family income &lt; PKR 300,000/month (E-Stamp affidavit), ≥ 70% intermediate marks in engineering. Retention: Min 2.75 CGPA (dropping below permanently revokes award).</span>
                         </div>
                       )}
 
                       {university.id === 'pak-uni-024' && scholarship.id === 'tax-sch-4' && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-2 shadow-sm">
-                          <span className="text-sm">🚫</span>
+                        <div className="p-2 sm:p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-black text-rose-900 flex items-center gap-1.5 shadow-sm">
+                          <span className="text-xs">🚫</span>
                           <span>DISQUALIFIED FOR FRESHMEN: Financial assistance under the alumni pool is strictly barred for incoming freshmen during their 1st semester. Applications open from 2nd year onwards (Requires CGPA ≥ 2.50).</span>
                         </div>
                       )}
 
-                      <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 space-y-1 text-xs">
+                      <div className="p-2.5 rounded-lg bg-white border border-slate-200/60 space-y-1 text-xs">
                         <div className="flex items-center gap-1 font-extrabold text-slate-900">
                           <DollarSign className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                           <span>{scholarship.amount}</span>
@@ -1730,7 +1730,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 pt-1">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 pt-0.5">
                         <span className="flex items-center gap-1 text-indigo-700">
                           <Calendar className="w-3 h-3 text-indigo-500" />
                           Deadline: {scholarship.deadline}
@@ -1740,7 +1740,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                   ))}
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+                <div className="p-3 sm:p-4 rounded-xl bg-indigo-50/40 border border-indigo-100/60 space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-black text-indigo-900">
                     <Sparkles className="w-4 h-4 text-indigo-600" />
                     {university.scholarshipTitle}
@@ -1758,7 +1758,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                 </div>
               )}
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/60 space-y-1.5 text-xs">
                 <span className="font-bold text-slate-900 block">General Merit & Departmental Grants</span>
                 <p className="text-slate-500 leading-relaxed">
                   {isUK 
@@ -1773,7 +1773,7 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
                 href={`https://google.com/search?q=${encodeURIComponent(university.universityName + ' scholarship financial aid deadline')}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold transition-all shadow-2xs cursor-pointer"
               >
                 <span>Apply via University Portal</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -1781,15 +1781,15 @@ export const UniversityProfile: React.FC<UniversityProfileProps> = ({ university
             </div>
 
             {/* IMPORTANT NOTE FOR OFFICIAL DEADLINES & SOURCES */}
-            <div className="bg-amber-50/90 border border-amber-200/90 rounded-3xl p-5 sm:p-6 text-slate-900 shadow-2xs space-y-3">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800">
-                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <div className="bg-amber-50/50 border border-amber-200/60 rounded-xl sm:rounded-2xl p-4 sm:p-5 text-slate-900 shadow-sm space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-800">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>Important Note</span>
               </div>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
                 For official deadlines, tuition fees, and application details, please check directly from official sources and portals.
               </p>
-              <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between">
+              <div className="pt-1.5 border-t border-amber-200/40 flex items-center justify-between">
                 <a
                   href={`https://google.com/search?q=${encodeURIComponent(university.universityName + ' official website admissions deadlines')}`}
                   target="_blank"
