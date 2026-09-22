@@ -107,9 +107,99 @@ interface NavigationTarget {
   subView?: 'selection' | 'university' | 'government';
 }
 
+interface RouteState {
+  view: ViewType;
+  satCategory?: 'reading' | 'writing' | 'math' | 'drills' | 'stats';
+  uniId?: string;
+  scholarshipId?: string;
+  subView?: 'selection' | 'university' | 'government';
+}
+
+const parseRouteFromLocation = (): RouteState => {
+  if (typeof window === 'undefined') return { view: 'home' };
+  try {
+    const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
+    if (rawHash) {
+      const [path, queryString] = rawHash.split('?');
+      const params = new URLSearchParams(queryString || '');
+      
+      const validViews: ViewType[] = [
+        'home',
+        'scholarship',
+        'pakistani-scholarships',
+        'sat-landing',
+        'sat-intro',
+        'sat-learning',
+        'ai-analysis',
+        'essay-hub',
+        'tools'
+      ];
+      
+      if (validViews.includes(path as ViewType)) {
+        const view = path as ViewType;
+        const satCat = params.get('cat');
+        const validSatCats = ['reading', 'writing', 'math', 'drills', 'stats'];
+        const satCategory = validSatCats.includes(satCat || '') ? (satCat as any) : undefined;
+        const uniId = params.get('uni') || undefined;
+        const scholarshipId = params.get('sch') || undefined;
+        const sub = params.get('sub');
+        const subView = sub === 'university' || sub === 'government' || sub === 'selection' ? sub : undefined;
+        
+        return { view, satCategory, uniId, scholarshipId, subView };
+      }
+    }
+    
+    // Fallback: check localStorage for last active view
+    const saved = localStorage.getItem('uniroute_active_route');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed?.view) return parsed;
+    }
+  } catch (e) {
+    console.error('Failed to parse route:', e);
+  }
+  return { view: 'home' };
+};
+
+const updateLocationHash = (state: RouteState) => {
+  if (typeof window === 'undefined') return;
+  try {
+    if (state.view === 'home') {
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      localStorage.setItem('uniroute_active_route', JSON.stringify({ view: 'home' }));
+      return;
+    }
+    
+    const params = new URLSearchParams();
+    if (state.view === 'sat-learning' && state.satCategory) {
+      params.set('cat', state.satCategory);
+    }
+    if (state.view === 'scholarship') {
+      if (state.subView && state.subView !== 'selection') params.set('sub', state.subView);
+      if (state.uniId) params.set('uni', state.uniId);
+      if (state.scholarshipId) params.set('sch', state.scholarshipId);
+    }
+    
+    const paramStr = params.toString() ? `?${params.toString()}` : '';
+    const newHash = `#/${state.view}${paramStr}`;
+    
+    if (window.location.hash !== newHash) {
+      history.replaceState(null, '', newHash);
+    }
+    localStorage.setItem('uniroute_active_route', JSON.stringify(state));
+  } catch (e) {
+    console.error('Failed to update route hash:', e);
+  }
+};
+
 export default function App() {
-  const [currentView, setCurrentView] = useState<ViewType>('home');
-  const [satCategory, setSatCategory] = useState<'reading' | 'writing' | 'math' | 'drills' | 'stats'>('reading');
+  const initialRoute = parseRouteFromLocation();
+  const [currentView, setCurrentView] = useState<ViewType>(initialRoute.view);
+  const [satCategory, setSatCategory] = useState<'reading' | 'writing' | 'math' | 'drills' | 'stats'>(
+    initialRoute.satCategory || 'reading'
+  );
   const [user, setUser] = useState<{ email: string; id: string } | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -118,9 +208,41 @@ export default function App() {
   
   // Pending target after auth
   const [pendingAuthTarget, setPendingAuthTarget] = useState<NavigationTarget | null>(null);
-  const [pendingUniId, setPendingUniId] = useState<string | undefined>(undefined);
-  const [pendingScholarshipId, setPendingScholarshipId] = useState<string | undefined>(undefined);
-  const [pendingSubView, setPendingSubView] = useState<'selection' | 'university' | 'government'>('selection');
+  const [pendingUniId, setPendingUniId] = useState<string | undefined>(initialRoute.uniId);
+  const [pendingScholarshipId, setPendingScholarshipId] = useState<string | undefined>(initialRoute.scholarshipId);
+  const [pendingSubView, setPendingSubView] = useState<'selection' | 'university' | 'government'>(
+    initialRoute.subView || 'selection'
+  );
+
+  // Sync state to URL hash so page refreshes and browser history retain current view
+  useEffect(() => {
+    updateLocationHash({
+      view: currentView,
+      satCategory,
+      uniId: pendingUniId,
+      scholarshipId: pendingScholarshipId,
+      subView: pendingSubView,
+    });
+  }, [currentView, satCategory, pendingUniId, pendingScholarshipId, pendingSubView]);
+
+  // Listen to browser Back / Forward buttons (popstate & hashchange)
+  useEffect(() => {
+    const handleHashChange = () => {
+      const route = parseRouteFromLocation();
+      setCurrentView(route.view);
+      if (route.satCategory) setSatCategory(route.satCategory);
+      if (route.uniId !== undefined) setPendingUniId(route.uniId);
+      if (route.scholarshipId !== undefined) setPendingScholarshipId(route.scholarshipId);
+      if (route.subView !== undefined) setPendingSubView(route.subView);
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -316,6 +438,10 @@ export default function App() {
       localStorage.removeItem('uniroute_essay_drafts_v1');
       localStorage.removeItem('sat_drills_active_sessions_v1');
       localStorage.removeItem('sat_drills_history_v1');
+      localStorage.removeItem('uniroute_active_route');
+      if (typeof window !== 'undefined' && window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
     } catch (e) {
       console.error(e);
     }
