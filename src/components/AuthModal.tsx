@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Mail, Lock, ShieldAlert, CheckCircle2, AlertCircle, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -22,6 +22,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
   const [success, setSuccess] = useState<string | null>(null);
 
   const isSupabase = isSupabaseConfigured();
+
+  // Automatically close modal when authentication event fires globally
+  useEffect(() => {
+    const handleAuthChange = (e: any) => {
+      if (e.detail?.user) {
+        onClose();
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('uniroute-auth-change', handleAuthChange);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('uniroute-auth-change', handleAuthChange);
+      }
+    };
+  }, [onClose]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,9 +133,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
             if (typeof window !== 'undefined') {
               window.dispatchEvent(new CustomEvent('uniroute-auth-change', { detail: { user: data.user } }));
             }
-            setTimeout(() => {
-              onClose();
-            }, 1000);
+            onClose();
           }
         }
       } else {
@@ -212,6 +227,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
             setError('Popup blocked! Please allow popups for this site to sign in with Google.');
           } else {
             setSuccess('Google sign-in window opened. Please complete your sign-in.');
+            const pollTimer = setInterval(async () => {
+              if (authWindow.closed) {
+                clearInterval(pollTimer);
+                if (isSupabase && supabase) {
+                  const { data: { session } } = await supabase.auth.getSession();
+                  if (session?.user) {
+                    onAuthSuccess({ email: session.user.email || '', id: session.user.id });
+                    onClose();
+                  }
+                }
+              }
+            }, 600);
           }
         } else {
           throw new Error('Could not generate Google sign-in URL.');

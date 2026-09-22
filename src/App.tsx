@@ -163,6 +163,7 @@ export default function App() {
         if (!mounted) return;
         if (session && session.user) {
           setUser({ email: session.user.email || '', id: session.user.id });
+          setIsAuthModalOpen(false);
           syncEssaysFromSupabase(session.user.id).catch(() => {});
           syncDrillDataFromSupabase(session.user.id).catch(() => {});
           fetchSavedUniversityIds(session.user.id).catch(() => {});
@@ -210,19 +211,26 @@ export default function App() {
     const handleOAuthMessage = async (event: MessageEvent) => {
       // Validate origin
       const origin = event.origin;
-      if (!origin.endsWith('.run.app') && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
+      const isAllowedOrigin =
+        !origin ||
+        origin === window.location.origin ||
+        origin.endsWith('.run.app') ||
+        origin.endsWith('.vercel.app') ||
+        origin.includes('localhost') ||
+        origin.includes('127.0.0.1');
+      if (!isAllowedOrigin) {
         return;
       }
       
       if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
         console.log('Google OAuth successful via popup postMessage!');
+        setIsAuthModalOpen(false);
         if (isSupabaseConfigured() && supabase) {
           const { data: { session } } = await supabase.auth.getSession();
           if (session && session.user) {
             const userObj = { email: session.user.email || '', id: session.user.id };
             setUser(userObj);
             handleAuthSuccess(userObj);
-            setIsAuthModalOpen(false);
           }
         }
       }
@@ -279,6 +287,7 @@ export default function App() {
 
   const handleAuthSuccess = (u: { email: string; id: string }) => {
     setUser(u);
+    setIsAuthModalOpen(false);
     if (pendingAuthTarget) {
       setCurrentView(pendingAuthTarget.view);
       if (pendingAuthTarget.satCategory) setSatCategory(pendingAuthTarget.satCategory);

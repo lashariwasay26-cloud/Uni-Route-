@@ -49,7 +49,7 @@ async function callWithModelFallback<T>(
   let lastError: any = null;
   for (const model of FALLBACK_MODELS) {
     try {
-      return await callWithTimeout(fn(model), 5000);
+      return await callWithTimeout(fn(model), 3500);
     } catch (err: any) {
       lastError = err;
       const shortErr = err?.status || (err?.message ? err.message.slice(0, 80) : "timeout/error");
