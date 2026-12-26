@@ -9,7 +9,7 @@ export const GLOBAL_SCHOLARSHIPS: Scholarship[] = [
     degree: 'Masters',
     coverage: 'Full Ride',
     amount: 'Full tuition, monthly stipend, airfare, & health insurance (~$50,000/yr)',
-    deadline: 'October 11, 2026',
+    deadline: 'April / May 2027 (2028 Cycle; Opens Jan 2027)',
     description: 'Premier scholarship enabling graduate students, young professionals, and artists from abroad to study and conduct research in the United States.',
     eligibility: [
       'Undergraduate degree with strong academic record',
@@ -35,7 +35,7 @@ export const GLOBAL_SCHOLARSHIPS: Scholarship[] = [
     degree: 'Masters',
     coverage: 'Full Ride',
     amount: 'Full tuition fees, monthly living allowance, flights & visa fees (~£35,000)',
-    deadline: 'November 05, 2026',
+    deadline: '6 October 2026 (2027/2028 Closed; Next Opens Aug 2027)',
     description: 'The UK government’s global scholarship programme, funded by FCDO and partner organisations, offering full financial support for one-year master’s degrees.',
     eligibility: [
       'Minimum 2 years of work experience (2,000 hours)',
@@ -86,8 +86,8 @@ export const GLOBAL_SCHOLARSHIPS: Scholarship[] = [
     country: 'Germany',
     degree: 'Masters',
     coverage: 'Full Ride',
-    amount: '€934 monthly stipend + health insurance + travel grant + tuition waived',
-    deadline: 'September 30, 2026',
+    amount: "€992/mo (Master's) | €1,400/mo (PhD) + health insurance + travel grant + tuition waived",
+    deadline: 'Course-Specific (Most 2027/28 deadlines closed Aug–Nov 2026)',
     description: 'Offers foreign graduates from development and newly industrialized countries the chance to take a postgraduate or Master’s degree at state-recognized German universities.',
     eligibility: [
       'At least 2 years of professional experience',
@@ -138,8 +138,8 @@ export const GLOBAL_SCHOLARSHIPS: Scholarship[] = [
     country: 'United Kingdom',
     degree: 'PhD',
     coverage: 'Full Ride',
-    amount: 'Full cost of studying at Cambridge + £20,000/yr maintenance + family allowance',
-    deadline: 'December 03, 2026',
+    amount: 'Full cost of studying at Cambridge + £23,152/yr (2026–27) maintenance + airfare, visa & IHS',
+    deadline: 'Annual Oct / Dec Cycle (2027/28 Intake Closed)',
     description: 'Full-cost scholarships for outstanding applicants from countries outside the UK to pursue a full-time postgraduate degree in any subject available at the University of Cambridge.',
     eligibility: [
       'Outstanding intellectual ability',
@@ -168,7 +168,7 @@ export const PAKISTANI_SCHOLARSHIPS: Scholarship[] = [
     degree: 'PhD',
     coverage: 'Full Ride',
     amount: 'Full tuition fee + monthly living allowance ($1,200-$1,800/mo) + airfare',
-    deadline: 'August 31, 2026',
+    deadline: 'HEC Portal Announcements (Periodic Batch Calls)',
     description: 'HEC scheme for Pakistani/AJK nationals to pursue PhD studies in top-ranked foreign universities in selected fields.',
     eligibility: [
       'Pakistani/AJK National',
@@ -196,7 +196,7 @@ export const PAKISTANI_SCHOLARSHIPS: Scholarship[] = [
     degree: 'Undergraduate',
     coverage: 'Full Tuition',
     amount: '100% University Tuition Fee + PKR 40,000 Annual Stipend',
-    deadline: 'December 15, 2026',
+    deadline: 'Annual Fall Semester Intake (Typically Nov – Dec)',
     description: 'Largest need-based undergraduate scholarship program in Pakistan history targeting low-income families enrolled in public sector universities.',
     eligibility: [
       'Enrolled in 4 or 5-year BS/undergraduate degree program in public university',
@@ -222,7 +222,7 @@ export const PAKISTANI_SCHOLARSHIPS: Scholarship[] = [
     degree: 'Masters',
     coverage: 'Full Tuition',
     amount: '100% Tuition Fee + PKR 10,000 monthly stipend + hostel charges',
-    deadline: 'October 25, 2026',
+    deadline: 'Annual Institutional Quota Window (Typically Oct – Nov)',
     description: 'Financial assistance for brilliant students of Punjab, AJK, Gilgit-Baltistan, FATA & ICT pursuing Master’s degrees in partner universities.',
     eligibility: [
       'Domicile of Punjab or specified regions',
@@ -275,7 +275,7 @@ export const PAKISTANI_SCHOLARSHIPS: Scholarship[] = [
     degree: 'Undergraduate',
     coverage: 'Partial',
     amount: '50% to 100% Tuition Fee Waiver + Interest-Free Study Loan Options',
-    deadline: 'July 10, 2026',
+    deadline: 'With Fall 2027 Admission Cycle (Typically July 2027)',
     description: 'Financial assistance for admitted undergraduate students who cannot afford the full university fee structure.',
     eligibility: [
       'Secured admission in NUST BS program via NET test',
@@ -299,7 +299,7 @@ export const PAKISTANI_SCHOLARSHIPS: Scholarship[] = [
     degree: 'Undergraduate',
     coverage: 'Partial',
     amount: 'Up to 100% Tuition Waiver & Ihsan Trust Interest-Free Qarz-e-Hasana',
-    deadline: 'August 05, 2026',
+    deadline: 'With Fall 2027 Admission Cycle (Typically August 2027)',
     description: 'Financial assistance and Qarz-e-Hasana programs for FAST CS, AI, and Software Engineering students across Islamabad, Lahore, Karachi, Peshawar, & Chiniot campuses.',
     eligibility: [
       'Admitted to FAST BS CS / SE / AI / Data Science',
@@ -323,7 +323,7 @@ export const PAKISTANI_SCHOLARSHIPS: Scholarship[] = [
     degree: 'Undergraduate',
     coverage: 'Full Tuition',
     amount: 'Full university tuition fee + hostel costs + travel allowance',
-    deadline: 'September 20, 2026',
+    deadline: 'Annual British Council Call (Typically Sept – Oct)',
     description: 'Funding Pakistani women to study 4-year undergraduate or 2-year master’s degrees in Pakistani HEC-recognized universities.',
     eligibility: [
       'Pakistani female national residing in Pakistan',

@@ -12,7 +12,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     airfareCovered: true,
     healthInsuranceCovered: true,
     tuitionCovered: true,
-    deadline: 'October 11, 2026',
+    deadline: 'April / May 2027 (2028 Cycle; Opens Jan 2027)',
     bondRequirement: '2-Year Home Country Physical Presence Requirement (J-1 Visa Rule)',
     description: 'Premier flagship international exchange program funded by the US Government providing full funding for master’s and PhD studies across top American universities.',
     keyEligibility: [
@@ -55,8 +55,8 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     gpaRequirement: '3.0+ / 4.0 (or 1st Division equivalent)',
     ieltsRequirement: 'TOEFL iBT 90+ / IELTS 7.0+ (Funded by Fulbright upon shortlisting)',
     isEligibleForPakistan: true,
-    currentStatus: 'Upcoming Cycle',
-    currentCycle: '2026 - 2027 Academic Year'
+    currentStatus: '2027 Cycle Closed (2028 Cycle Opens Jan 2027)',
+    currentCycle: '2028 Competition Cycle'
   },
   {
     id: 'gov-chevening-uk',
@@ -65,11 +65,11 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     country: 'United Kingdom',
     flag: '🇬🇧',
     degreeLevels: ['Masters'],
-    stipendMonthly: '£1,134 / month (£1,390 in London)',
+    stipendMonthly: '~£1,215 – £1,378 / month (outside London) | ~£1,516 – £1,690 / month (London)',
     airfareCovered: true,
     healthInsuranceCovered: true,
     tuitionCovered: true,
-    deadline: 'November 05, 2026',
+    deadline: '6 October 2026 (2027/2028 Closed; Next Opens Aug 2027)',
     bondRequirement: 'Return to home country for a minimum of 2 years post-graduation',
     description: 'The UK government’s premier global scholarship scheme offering future leaders full financial support for any eligible 1-year master’s degree at any UK university.',
     keyEligibility: [
@@ -97,7 +97,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     ],
     fundingBreakdown: [
       { expense: 'Full University Tuition Fees', coverage: '100% Covered (Fee cap applies to MBA)' },
-      { expense: 'Monthly Living Allowance', coverage: '£1,134/mo outside London, £1,390/mo in London' },
+      { expense: 'Monthly Living Allowance', coverage: '~£1,215 to £1,378/mo outside London, ~£1,516 to £1,690/mo in London' },
       { expense: 'Economy Roundtrip Flights to UK', coverage: 'Fully Provided' },
       { expense: 'Arrival Allowance & Visa Reimbursement', coverage: '100% Reimbursed' }
     ],
@@ -111,8 +111,8 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     gpaRequirement: 'Upper Second-Class (2:1) Honours Equivalent or ~3.0/4.0',
     ieltsRequirement: 'University course requirement (usually IELTS 6.5 - 7.5)',
     isEligibleForPakistan: true,
-    currentStatus: 'Open for Applications',
-    currentCycle: '2026 - 2027 Academic Year'
+    currentStatus: 'Closed for 2027/2028 Intake',
+    currentCycle: '2027 - 2028 Academic Year (Closed Oct 2026)'
   },
   {
     id: 'gov-erasmus-mundus',
@@ -166,8 +166,8 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     gpaRequirement: '3.0+ / 4.0 or top quartile of graduating class',
     ieltsRequirement: 'IELTS 6.5 - 7.5 depending on consortium specifications',
     isEligibleForPakistan: true,
-    currentStatus: 'Open / Upcoming',
-    currentCycle: '2026 - 2028 Cohort'
+    currentStatus: 'Active / Open (Consortium Deadlines Dec 2026 – Feb 2027)',
+    currentCycle: '2027 - 2029 Cohort'
   },
   {
     id: 'gov-daad-epos-germany',
@@ -176,11 +176,11 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     country: 'Germany',
     flag: '🇩🇪',
     degreeLevels: ['Masters', 'PhD'],
-    stipendMonthly: '€934 / mo (Master) | €1,300 / mo (PhD)',
+    stipendMonthly: "€992 / month (Master's) | €1,400 / month (PhD)",
     airfareCovered: true,
     healthInsuranceCovered: true,
     tuitionCovered: true,
-    deadline: 'September 30, 2026',
+    deadline: 'Course-Specific (Most 2027/28 deadlines closed Aug–Nov 2026)',
     bondRequirement: 'Commitment to apply skills in home country development',
     description: 'German Academic Exchange Service scholarship for young professionals from developing and newly industrialized countries to pursue practice-oriented postgraduate degrees.',
     keyEligibility: [
@@ -208,7 +208,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     ],
     fundingBreakdown: [
       { expense: 'Tuition Fees at German Public University', coverage: '100% Free / Waived' },
-      { expense: 'Monthly Living Allowance', coverage: '€934/month for Masters, €1,300/month for PhD' },
+      { expense: 'Monthly Living Allowance', coverage: "€992/month for Masters, €1,400/month for PhD" },
       { expense: 'Health, Accident & Personal Liability Insurance', coverage: 'Fully Provided' },
       { expense: 'Roundtrip Travel Allowance', coverage: 'Flat-rate airfare subsidy provided' },
       { expense: 'Preparatory German Language Training', coverage: 'Up to 6 months funded language school' }
@@ -222,8 +222,8 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     gpaRequirement: '2.5 German grade equivalent (~3.0 / 4.0 CGPA)',
     ieltsRequirement: 'IELTS 6.0 - 6.5 (or TOEFL iBT 80+)',
     isEligibleForPakistan: true,
-    currentStatus: 'Annual Cycle',
-    currentCycle: '2026 - 2027 Intake'
+    currentStatus: 'Most 2027/2028 Course Deadlines Closed (Check Course Portals)',
+    currentCycle: '2027 - 2028 Intake'
   },
   {
     id: 'gov-mext-japan',
@@ -232,7 +232,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     country: 'Japan',
     flag: '🇯🇵',
     degreeLevels: ['Undergraduate', 'Masters', 'PhD'],
-    stipendMonthly: '143,000 - 145,000 JPY / month',
+    stipendMonthly: '¥117,000 (UG) | ¥143,000 (Research) | ¥144,000 (Master) | ¥145,000 (PhD) / month',
     airfareCovered: true,
     healthInsuranceCovered: true,
     tuitionCovered: true,
@@ -264,7 +264,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     ],
     fundingBreakdown: [
       { expense: 'University Examination, Admission & Tuition Fees', coverage: '100% Waived' },
-      { expense: 'Monthly Living Allowance', coverage: '143,000 JPY (Research/Masters) | 145,000 JPY (PhD)' },
+      { expense: 'Monthly Living Allowance', coverage: '¥117,000 (UG) | ¥143,000 (Research) | ¥144,000 (Master) | ¥145,000 (PhD)' },
       { expense: 'Economy Roundtrip Flight Tickets', coverage: 'Fully Provided' },
       { expense: 'Preparatory Japanese Language Training', coverage: '6 Months intensive courses included' }
     ],
@@ -288,7 +288,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     country: 'Turkey',
     flag: '🇹🇷',
     degreeLevels: ['Undergraduate', 'Masters', 'PhD'],
-    stipendMonthly: '3,500 - 6,500 TRY / month + Free Dormitory',
+    stipendMonthly: '6,500 TL (UG) | 9,500 TL (Master) | 13,000 TL (PhD) / month + Free Dormitory',
     airfareCovered: true,
     healthInsuranceCovered: true,
     tuitionCovered: true,
@@ -321,7 +321,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     fundingBreakdown: [
       { expense: 'University Placement & Full Tuition Fees', coverage: '100% Free' },
       { expense: 'Student Accommodation / Free Dormitory', coverage: 'Free State University Dormitory' },
-      { expense: 'Monthly Living Stipend', coverage: 'Monthly cash allowance per degree level' },
+      { expense: 'Monthly Living Stipend', coverage: 'TRY 6,500 (UG) | TRY 9,500 (Master) | TRY 13,000 (PhD) per month' },
       { expense: '1-Year Turkish Language Course (TÖMER)', coverage: '100% Covered' },
       { expense: 'Roundtrip Flight Ticket & Health Insurance', coverage: 'Fully Provided' }
     ],
@@ -345,7 +345,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     country: 'Australia',
     flag: '🇦🇺',
     degreeLevels: ['Masters'],
-    stipendMonthly: 'AUD $2,500 / month',
+    stipendMonthly: 'AUD ~$3,019+/mo (~AUD $36,230+/yr DFAT CLE)',
     airfareCovered: true,
     healthInsuranceCovered: true,
     tuitionCovered: true,
@@ -377,7 +377,7 @@ export const DEFAULT_GOVERNMENT_SCHOLARSHIPS: GovernmentTrackItem[] = [
     ],
     fundingBreakdown: [
       { expense: 'Full Tuition Fees at Top Australian University', coverage: '100% Waived' },
-      { expense: 'Contribution to Living Expenses (CLE)', coverage: 'AUD $2,500 - $3,000/month' },
+      { expense: 'Contribution to Living Expenses (CLE)', coverage: 'AUD ~$36,230+/year (~AUD $3,019+/month per DFAT Policy)' },
       { expense: 'Overseas Student Health Cover (OSHC)', coverage: 'Comprehensive medical coverage' },
       { expense: 'Establishment Allowance & Introductory Academic Program', coverage: 'One-off AUD $5,000 grant' },
       { expense: 'Return Economy Class Airfare', coverage: 'Fully Provided' }

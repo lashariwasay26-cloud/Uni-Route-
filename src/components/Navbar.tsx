@@ -41,8 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [isMenuOpen]);
 
   const headerClass = isHome
-    ? 'fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-950/55 backdrop-blur-md border-b border-slate-200/75 dark:border-white/15 text-slate-950 dark:text-white'
-    : 'sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100';
+    ? 'w-full bg-white/80 dark:bg-slate-950/55 backdrop-blur-md border-b border-slate-200/75 dark:border-white/15 text-slate-950 dark:text-white transition-colors duration-300'
+    : 'w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 transition-colors duration-300';
 
   const desktopLinkClass = (active: boolean) => {
     if (isHome) {

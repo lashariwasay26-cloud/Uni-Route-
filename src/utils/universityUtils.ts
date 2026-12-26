@@ -248,17 +248,50 @@ export function getSatSummary(uni: {
   const fullText = `${cat} ${minSat} ${details}`;
   const lower = fullText.toLowerCase();
 
-  // 1. Detect Policy / Status (Compulsory vs Optional vs Not Required vs Program-Specific)
+  // 1. Detect Policy / Status (Test-Free vs Program-Specific vs Test-Flexible vs Conditional vs Optional vs Compulsory)
   let policy = '';
-  if (lower.includes('program-specific') || lower.includes('program specific') || (lower.includes('csca') && !lower.includes('sat'))) {
+  if (
+    cat === 'Test-Free' ||
+    lower.includes('test-free') ||
+    lower.includes('test free') ||
+    lower.includes('test-blind') ||
+    lower.includes('test blind') ||
+    lower.includes('score-free')
+  ) {
+    policy = 'Test-Free';
+  } else if (
+    cat === 'Program-Specific' ||
+    lower.includes('program-specific') ||
+    lower.includes('program specific') ||
+    (lower.includes('csca') && !lower.includes('sat'))
+  ) {
     policy = 'Program-Specific';
-  } else if (lower.includes('not required') || lower.includes('not mandatory') || lower.includes('no sat') || cat === 'Not Required') {
-    policy = 'Not Required';
-  } else if (lower.includes('test-flexible')) {
+  } else if (cat === 'Test-Flexible' || lower.includes('test-flexible')) {
     policy = 'Test-Flexible';
-  } else if (lower.includes('test-optional') || lower.includes('test optional') || (lower.includes('optional') && !lower.includes('mandatory') && !lower.includes('compulsory') && !lower.includes('required'))) {
+  } else if (
+    cat === 'Not Required' ||
+    lower.includes('not required') ||
+    lower.includes('not mandatory') ||
+    lower.includes('no sat')
+  ) {
+    policy = 'Not Required';
+  } else if (cat === 'Conditional' || lower.includes('conditional test-optional')) {
+    policy = 'Conditional Optional';
+  } else if (
+    lower.includes('test-optional') ||
+    lower.includes('test optional') ||
+    cat === 'Optional' ||
+    (lower.includes('optional') &&
+      !lower.includes('compulsory') &&
+      !lower.includes('test-required') &&
+      !lower.includes('sat or act required') &&
+      !lower.includes('sat/act required') &&
+      !lower.includes('standardized testing required'))
+  ) {
     policy = 'Optional';
   } else if (
+    cat === 'Compulsory' ||
+    lower.includes('test-required') ||
     lower.includes('mandatory') ||
     lower.includes('compulsory') ||
     lower.includes('sat or act required') ||
@@ -266,18 +299,19 @@ export function getSatSummary(uni: {
     lower.includes('testing required') ||
     lower.includes('standardized testing required') ||
     lower.includes('standardized test required') ||
-    cat === 'Compulsory' ||
     (lower.includes('required') && !lower.includes('not required') && !lower.includes('optional'))
   ) {
     policy = 'Compulsory';
-  } else if (cat === 'Optional') {
+  } else {
     policy = 'Optional';
   }
 
   // 2. Detect Score / Range / Median
-  const rangeMatch = details.match(/(\d{3,4})\s*(?:to|-|–)\s*(\d{3,4})/i) || minSat.match(/(\d{3,4})\s*(?:to|-|–)\s*(\d{3,4})/i);
+  const rangeMatch =
+    details.match(/(\d{3,4})\s*(?:to|-|–)\s*(\d{3,4})/i) ||
+    minSat.match(/(\d{3,4})\s*(?:to|-|–)\s*(\d{3,4})/i);
   const isMedian = lower.includes('median');
-  
+
   const plusMatch = details.match(/(\d{3,4})\+/i) || minSat.match(/(\d{3,4})\+/i);
   const isCatNumeric = /^\d{3,4}$/.test(cat);
 
@@ -308,7 +342,12 @@ export function getSatSummary(uni: {
   if (note && !parts.includes(note)) parts.push(note);
 
   const headline = parts.length > 0 ? parts.join(' • ') : 'Optional';
-  const desc = details || minSat || (cat && cat !== 'Optional' ? `Standardized testing benchmark: ${cat}+ or equivalent secondary credentials.` : 'Standardized testing (SAT/ACT) is optional for admission.');
+  const desc =
+    details ||
+    minSat ||
+    (cat && cat !== 'Optional'
+      ? `Standardized testing benchmark: ${cat}+ or equivalent secondary credentials.`
+      : 'Standardized testing (SAT/ACT) is optional for admission.');
 
   return { headline, details: desc };
 }

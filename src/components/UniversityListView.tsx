@@ -353,12 +353,15 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
 
       // 4. SAT Filter
       if (selectedSat !== 'all') {
-        if (selectedSat === 'optional' && uni.satRequirementCategory !== 'Optional') return false;
-        if (selectedSat === '1300' && (uni.satRequirementCategory === 'Optional')) return false;
-        if (selectedSat === '1400' && (uni.satRequirementCategory === '1500' || uni.satRequirementCategory === '1400')) {
-          // keep
-        } else if (selectedSat === '1400') {
-          return false;
+        const satHeadline = getSatSummary(uni).headline.toLowerCase();
+        const isOptionalLike =
+          satHeadline.includes('optional') ||
+          satHeadline.includes('test-free') ||
+          satHeadline.includes('not required');
+        if (selectedSat === 'optional' && !isOptionalLike) return false;
+        if (selectedSat === '1300' && (uni.satRequirementCategory === 'Optional' || uni.satRequirementCategory === 'Not Required' || uni.satRequirementCategory === 'Test-Free')) return false;
+        if (selectedSat === '1400') {
+          if (uni.satRequirementCategory !== '1500' && uni.satRequirementCategory !== '1400') return false;
         }
         if (selectedSat === '1500' && uni.satRequirementCategory !== '1500') return false;
       }

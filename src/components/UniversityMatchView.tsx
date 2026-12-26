@@ -208,9 +208,13 @@ export const UniversityMatchView: React.FC<UniversityMatchViewProps> = ({
       const satPolicy = (u.satPolicyDetails || '').toLowerCase();
       const isTestOptional =
         satCategory.includes('optional') ||
+        satCategory.includes('test-free') ||
         satCategory.includes('blind') ||
         satCategory.includes('not required') ||
         satPolicy.includes('optional') ||
+        satPolicy.includes('test-free') ||
+        satPolicy.includes('test-blind') ||
+        satPolicy.includes('score-free') ||
         satPolicy.includes('not required');
 
       if (testOptionalOnly) {

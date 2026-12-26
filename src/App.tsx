@@ -560,7 +560,6 @@ export default function App() {
   }
 
   const isSatWorkspace = currentView === 'sat-learning';
-  const isHome = currentView === 'home';
 
   const openSatDashboard = () => {
     setSatCategory(undefined);
@@ -589,43 +588,48 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f6f8fc] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col selection:bg-blue-600 selection:text-white relative">
       {/* Top Navigation Bar (hidden inside full-screen SAT workspace sidebar shell) */}
-      {!isSatWorkspace && (
-        <Navbar
-          currentView={currentView}
-          user={user}
-          onOpenAuth={() => {
-            setAuthModalMessage(undefined);
-            setIsAuthModalOpen(true);
-          }}
-          onLogout={() => setIsSignOutModalOpen(true)}
-          onNavigateHome={() => setCurrentView('home')}
-          onNavigateScholarships={() => handleProtectedNavigate({ view: 'scholarship', subView: 'selection' })}
-          onNavigateGovernmentScholarships={openGovernmentScholarships}
-          onNavigateSat={openSatDashboard}
-          onNavigateBestMatch={openBestMatch}
-          onNavigateUniversityCatalog={openUniversityCatalog}
-        />
-      )}
+      <AnimatePresence>
+        {!isSatWorkspace && (
+          <motion.div
+            key="global-navbar-wrap"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed top-0 left-0 right-0 z-40"
+          >
+            <Navbar
+              currentView={currentView}
+              user={user}
+              onOpenAuth={() => {
+                setAuthModalMessage(undefined);
+                setIsAuthModalOpen(true);
+              }}
+              onLogout={() => setIsSignOutModalOpen(true)}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateScholarships={() => handleProtectedNavigate({ view: 'scholarship', subView: 'selection' })}
+              onNavigateGovernmentScholarships={openGovernmentScholarships}
+              onNavigateSat={openSatDashboard}
+              onNavigateBestMatch={openBestMatch}
+              onNavigateUniversityCatalog={openUniversityCatalog}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Main Content Area */}
-      <main
-        className={
-          isSatWorkspace || isHome
-            ? 'flex-1 w-full overflow-x-clip'
-            : 'flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-2 sm:pt-4 overflow-x-clip'
-        }
-      >
+      {/* Main Content Area — always full-width so switching views never snaps layout width or padding */}
+      <main className="flex-1 w-full overflow-x-clip">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentView}
-            initial={{ opacity: 0, x: -36 }}
+            initial={{ opacity: 0, x: -32 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{
               opacity: 0,
-              x: 20,
-              transition: { duration: 0.14, ease: 'easeIn' },
+              x: 18,
+              transition: { duration: 0.16, ease: 'easeIn' },
             }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="w-full"
           >
             <Suspense fallback={<InteractivePageLoader {...getAppLoaderDetails(currentView, satCategory)} />}>
@@ -646,52 +650,62 @@ export default function App() {
               )}
 
               {currentView === 'university-match' && (
-                <UniversityMatchView
-                  onBackToHome={() => setCurrentView('home')}
-                  onOpenCatalog={openUniversityCatalog}
-                  user={user}
-                  onRequestAuth={(target, msg) => handleProtectedNavigate(target || { view: 'scholarship', subView: 'university' }, msg)}
-                />
+                <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-[72px] sm:pt-20">
+                  <UniversityMatchView
+                    onBackToHome={() => setCurrentView('home')}
+                    onOpenCatalog={openUniversityCatalog}
+                    user={user}
+                    onRequestAuth={(target, msg) => handleProtectedNavigate(target || { view: 'scholarship', subView: 'university' }, msg)}
+                  />
+                </div>
               )}
 
               {currentView === 'scholarship' && (
-                <ScholarshipPage
-                  onBackToHome={() => setCurrentView('home')}
-                  user={user}
-                  onRequestAuth={(target, msg) => handleProtectedNavigate(target || { view: 'scholarship' }, msg)}
-                  initialSubView={pendingSubView}
-                  pendingUniId={pendingUniId}
-                  pendingScholarshipId={pendingScholarshipId}
-                />
+                <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-[72px] sm:pt-20">
+                  <ScholarshipPage
+                    onBackToHome={() => setCurrentView('home')}
+                    user={user}
+                    onRequestAuth={(target, msg) => handleProtectedNavigate(target || { view: 'scholarship' }, msg)}
+                    initialSubView={pendingSubView}
+                    pendingUniId={pendingUniId}
+                    pendingScholarshipId={pendingScholarshipId}
+                  />
+                </div>
               )}
 
               {currentView === 'pakistani-scholarships' && (
-                <UniversityListView
-                  onBackToTracks={() => setCurrentView('home')}
-                  title="Pakistani Scholarship Directory"
-                  description="Explore Pakistan's leading higher education institutions, fully funded local grants, need-based programs, and HEC/Ehsaas/PEEF funding options."
-                  user={user}
-                  onRequestAuth={(target, msg) => handleProtectedNavigate(target || { view: 'pakistani-scholarships' }, msg)}
-                />
+                <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-[72px] sm:pt-20">
+                  <UniversityListView
+                    onBackToTracks={() => setCurrentView('home')}
+                    title="Pakistani Scholarship Directory"
+                    description="Explore Pakistan's leading higher education institutions, fully funded local grants, need-based programs, and HEC/Ehsaas/PEEF funding options."
+                    user={user}
+                    onRequestAuth={(target, msg) => handleProtectedNavigate(target || { view: 'pakistani-scholarships' }, msg)}
+                  />
+                </div>
               )}
 
               {currentView === 'sat-landing' && (
-                <SatLandingView
-                  onBackToHome={() => setCurrentView('home')}
-                  onSelectIntro={() => setCurrentView('sat-intro')}
-                  onSelectLearning={(category) => {
-                    setSatCategory(category);
-                    setSatTab(category === 'drills' ? 'practice-tests' : 'study-theory');
-                    setCurrentView('sat-learning');
-                  }}
-                />
+                <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-[72px] sm:pt-20">
+                  <SatLandingView
+                    onBackToHome={() => setCurrentView('home')}
+                    onSelectIntro={() => setCurrentView('sat-intro')}
+                    onSelectLearning={(category) => {
+                      setSatCategory(category);
+                      setSatTab(category === 'drills' ? 'practice-tests' : 'study-theory');
+                      setCurrentView('sat-learning');
+                    }}
+                  />
+                </div>
               )}
 
               {currentView === 'sat-intro' && (
-                <SatIntroductionView
-                  onBackToHome={() => setCurrentView('home')}
-                  onStartLearning={openSatDashboard}
-                />
+                <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-[72px] sm:pt-20">
+                  <SatIntroductionView
+                    onBackToHome={() => setCurrentView('home')}
+                    onStartLearning={openSatDashboard}
+                  />
+                </div>
               )}
 
               {currentView === 'sat-learning' && (

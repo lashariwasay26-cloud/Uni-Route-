@@ -88,15 +88,11 @@ export const FloatingIconsGateway: React.FC<FloatingIconsGatewayProps> = ({
   };
 
   return (
-    <div
-      ref={containerRef}
-      id="home-scroll-container"
-      className="relative h-[100dvh] w-full overflow-y-auto snap-y snap-mandatory bg-[#f6f8fc] dark:bg-slate-950 scroll-smooth"
-    >
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#f6f8fc] dark:bg-slate-950">
       {/* Subtle Right-Side Section Rail (Desktop & Tablet) */}
       <nav
         aria-label="Homepage sections"
-        className="hidden sm:flex flex-col items-center gap-3 fixed right-5 lg:right-8 top-1/2 -translate-y-1/2 z-30"
+        className="hidden sm:flex flex-col items-center gap-3 absolute right-5 lg:right-8 top-1/2 -translate-y-1/2 z-30"
       >
         {[
           { label: 'Prepare for SAT', idx: 0 },
@@ -125,6 +121,11 @@ export const FloatingIconsGateway: React.FC<FloatingIconsGatewayProps> = ({
         })}
       </nav>
 
+      <div
+        ref={containerRef}
+        id="home-scroll-container"
+        className="relative h-[100dvh] w-full overflow-y-auto snap-y snap-mandatory bg-[#f6f8fc] dark:bg-slate-950 scroll-smooth"
+      >
       {/* SCREEN 1: PREPARE FOR SAT */}
       <section
         id="home-sat"
@@ -326,6 +327,7 @@ export const FloatingIconsGateway: React.FC<FloatingIconsGatewayProps> = ({
           onNavigateCatalog={onOpenUniversityCatalog}
           onNavigatePakistani={onOpenPakistaniScholarships}
         />
+      </div>
       </div>
     </div>
   );
