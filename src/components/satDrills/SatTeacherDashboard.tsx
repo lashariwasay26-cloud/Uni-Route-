@@ -75,10 +75,10 @@ export const SatTeacherDashboard: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 py-6 px-4 font-sans text-slate-800">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
               <span>Uni Route Admin & Faculty System</span>
             </div>
@@ -93,7 +93,7 @@ export const SatTeacherDashboard: React.FC = () => {
           <div className="flex items-center gap-3">
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 text-center border border-white/15">
               <span className="text-2xl font-black text-white block">{auditReport.totalCount}</span>
-              <span className="text-[10px] text-indigo-200 uppercase tracking-wider font-bold block">
+              <span className="text-[10px] text-blue-200 uppercase tracking-wider font-bold block">
                 Total Audited Items
               </span>
             </div>
@@ -122,7 +122,7 @@ export const SatTeacherDashboard: React.FC = () => {
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-indigo-600 mb-1">
+          <div className="flex items-center gap-2 text-blue-600 mb-1">
             <BarChart2 className="w-4 h-4" />
             <span className="text-xs font-bold uppercase tracking-wider">Math Questions</span>
           </div>
@@ -149,7 +149,7 @@ export const SatTeacherDashboard: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search questions or skills..."
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-medium focus:outline-none focus:border-indigo-500"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-medium focus:outline-none focus:border-blue-500"
           />
         </div>
 
@@ -208,9 +208,9 @@ export const SatTeacherDashboard: React.FC = () => {
                 <tr
                   key={q.id}
                   onClick={() => setSelectedQuestion(q)}
-                  className="hover:bg-indigo-50/40 transition-colors cursor-pointer"
+                  className="hover:bg-blue-50/40 transition-colors cursor-pointer"
                 >
-                  <td className="py-3 px-4 font-mono text-indigo-600 font-bold">{q.id}</td>
+                  <td className="py-3 px-4 font-mono text-blue-600 font-bold">{q.id}</td>
                   <td className="py-3 px-4 font-bold">Drill #{q.drillId}</td>
                   <td className="py-3 px-4">
                     {q.section} ({q.module})
@@ -232,7 +232,7 @@ export const SatTeacherDashboard: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 font-bold text-slate-900">{q.correctAnswer}</td>
                   <td className="py-3 px-4 text-right">
-                    <button className="p-1 rounded-lg hover:bg-indigo-100 text-indigo-600 cursor-pointer">
+                    <button className="p-1 rounded-lg hover:bg-blue-100 text-blue-600 cursor-pointer">
                       <Eye className="w-4 h-4" />
                     </button>
                   </td>
@@ -249,7 +249,7 @@ export const SatTeacherDashboard: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-xs font-mono font-bold text-indigo-600">{selectedQuestion.id}</span>
+                <span className="text-xs font-mono font-bold text-blue-600">{selectedQuestion.id}</span>
                 <h3 className="text-sm font-bold text-slate-900">
                   Drill {selectedQuestion.drillId} — {selectedQuestion.section} ({selectedQuestion.module})
                 </h3>
@@ -290,8 +290,8 @@ export const SatTeacherDashboard: React.FC = () => {
               </div>
             )}
 
-            <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-950 space-y-1">
-              <span className="font-bold text-indigo-900 block">Verified Explanation & Audit Note:</span>
+            <div className="p-4 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-950 space-y-1">
+              <span className="font-bold text-blue-900 block">Verified Explanation & Audit Note:</span>
               <p>{selectedQuestion.explanation}</p>
             </div>
           </div>

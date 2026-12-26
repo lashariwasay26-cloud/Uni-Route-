@@ -33,7 +33,7 @@ export const ScholarshipHub: React.FC<ScholarshipHubProps> = ({
   return (
     <div id="scholarship-hub" className="space-y-6">
       {/* Hub Hero Header */}
-      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl p-6 md:p-8 text-white border border-blue-800/50 shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-blue-900 via-blue-950 to-slate-900 rounded-2xl p-6 md:p-8 text-white border border-blue-800/50 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full pointer-events-none" />
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs font-semibold mb-3">
@@ -219,7 +219,7 @@ export const ScholarshipHub: React.FC<ScholarshipHubProps> = ({
 
               <div>
                 <h4 className="font-bold text-white text-sm mb-1 flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-purple-400" /> Mandatory Documents:
+                  <ShieldCheck className="w-4 h-4 text-blue-400" /> Mandatory Documents:
                 </h4>
                 <ul className="list-disc list-inside space-y-1 text-slate-400 pl-2">
                   {(selectedScholarship.documentsRequired || []).map((doc, idx) => (

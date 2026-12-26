@@ -149,12 +149,12 @@ export const SatDrillResults: React.FC<SatDrillResultsProps> = ({
       {activeTab === 'summary' ? (
         <div className="space-y-6">
           {/* Main Score Hero Card */}
-          <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
               <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold mb-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold mb-3">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Uni Route Practice Drill #{drillId} Completed</span>
                 </div>
@@ -170,7 +170,7 @@ export const SatDrillResults: React.FC<SatDrillResultsProps> = ({
                 <span className="text-4xl sm:text-5xl font-black text-white block tracking-tight">
                   {totalEstimatedScore}
                 </span>
-                <span className="text-[11px] uppercase tracking-wider font-bold text-indigo-200 mt-1 block">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-blue-200 mt-1 block">
                   Out of 1600
                 </span>
               </div>
@@ -181,7 +181,7 @@ export const SatDrillResults: React.FC<SatDrillResultsProps> = ({
               <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                 <span className="text-xs font-semibold text-slate-300 block">Reading & Writing</span>
                 <span className="text-2xl font-black text-white mt-1 block">{estimatedRwScore} / 800</span>
-                <span className="text-[10px] text-indigo-300 mt-0.5 block">
+                <span className="text-[10px] text-blue-300 mt-0.5 block">
                   Adaptive Route: {rwM2.route === 'Higher' ? 'Advanced' : 'Standard'}
                 </span>
               </div>
@@ -200,7 +200,7 @@ export const SatDrillResults: React.FC<SatDrillResultsProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
               <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-indigo-600" />
+                <BookOpen className="w-4 h-4 text-blue-600" />
                 <span>Reading & Writing Modules</span>
               </h3>
               <div className="space-y-3">
@@ -245,7 +245,7 @@ export const SatDrillResults: React.FC<SatDrillResultsProps> = ({
 
             <button
               onClick={() => setActiveTab('review')}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
             >
               <span>Review All Explanations</span>
               <ChevronDown className="w-4 h-4" />
@@ -356,8 +356,8 @@ export const SatDrillResults: React.FC<SatDrillResultsProps> = ({
                         </div>
                       )}
 
-                      <div className="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-950 space-y-1">
-                        <span className="font-bold block text-indigo-900">Step-by-Step Explanation:</span>
+                      <div className="p-4 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-blue-950 space-y-1">
+                        <span className="font-bold block text-blue-900">Step-by-Step Explanation:</span>
                         <p className="leading-relaxed">{q.explanation}</p>
                       </div>
                     </div>

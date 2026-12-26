@@ -40,7 +40,7 @@ export const supabase = isSupabaseConfigured()
  * it rejects with a timeout error so callers don't hang indefinitely.
  */
 export function withTimeout<T>(promise: Promise<T>, ms: number = 3500): Promise<T> {
-  const actualMs = Math.max(ms, 10000);
+  const actualMs = Math.max(ms, 30000);
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(`Supabase operation timed out after ${actualMs}ms`));
@@ -576,7 +576,7 @@ export async function fetchSatReadingChapter1FromSupabase(): Promise<{ data: Sat
     setLocalStorageCache('sat_reading_ch1_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Reading Chapter 1 from Supabase:', err);
+    console.warn('Notice fetching SAT Reading Chapter', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -709,7 +709,7 @@ export async function fetchSatReadingChapter2FromSupabase(): Promise<{ data: Sat
     setLocalStorageCache('sat_reading_ch2_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Reading Chapter 2 from Supabase:', err);
+    console.warn('Notice fetching SAT Reading Chapter 2 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -842,7 +842,7 @@ export async function fetchSatReadingChapter3FromSupabase(): Promise<{ data: Sat
     setLocalStorageCache('sat_reading_ch3_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Reading Chapter 3 from Supabase:', err);
+    console.warn('Notice fetching SAT Reading Chapter 3 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -975,7 +975,7 @@ export async function fetchSatReadingChapter4FromSupabase(): Promise<{ data: Sat
     setLocalStorageCache('sat_reading_ch4_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Reading Chapter 4 from Supabase:', err);
+    console.warn('Notice fetching SAT Reading Chapter 4 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -1108,7 +1108,7 @@ export async function fetchSatReadingChapter5FromSupabase(): Promise<{ data: Sat
     setLocalStorageCache('sat_reading_ch5_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Reading Chapter 5 from Supabase:', err);
+    console.warn('Notice fetching SAT Reading Chapter 5 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -1243,7 +1243,7 @@ export async function fetchSatReadingChapter6FromSupabase(): Promise<{ data: Sat
     setLocalStorageCache('sat_reading_ch6_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Reading Chapter 6 from Supabase:', err);
+    console.warn('Notice fetching SAT Reading Chapter 6 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -1372,7 +1372,7 @@ export async function fetchSatWritingChapter1FromSupabase(): Promise<{ data: Ful
     setLocalStorageCache('sat_writing_ch1_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Writing Chapter 1 from Supabase:', err);
+    console.warn('Notice fetching SAT Writing Chapter 1 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -1517,7 +1517,7 @@ With 18 theory blocks and 100 targeted practice questions completed, your punctu
     setLocalStorageCache('sat_writing_ch2_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Writing Chapter 2 from Supabase:', err);
+    console.warn('Notice fetching SAT Writing Chapter 2 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -1662,7 +1662,7 @@ export async function fetchSatWritingChapter3FromSupabase(): Promise<{ data: Ful
     setLocalStorageCache('sat_writing_ch3_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Writing Chapter 3 from Supabase:', err);
+    console.warn('Notice fetching SAT Writing Chapter 3 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -1794,7 +1794,7 @@ export async function fetchSatWritingChapter4FromSupabase(): Promise<{ data: Ful
     setLocalStorageCache('sat_writing_ch4_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Writing Chapter 4 from Supabase:', err);
+    console.warn('Notice fetching SAT Writing Chapter 4 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -1929,7 +1929,7 @@ export async function fetchSatWritingChapter5FromSupabase(): Promise<{ data: Ful
     setLocalStorageCache('sat_writing_ch5_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Writing Chapter 5 from Supabase:', err);
+    console.warn('Notice fetching SAT Writing Chapter 5 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -2064,7 +2064,7 @@ export async function fetchSatWritingChapter6FromSupabase(): Promise<{ data: Ful
     setLocalStorageCache('sat_writing_ch6_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Writing Chapter 6 from Supabase:', err);
+    console.warn('Notice fetching SAT Writing Chapter 6 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -2199,7 +2199,7 @@ export async function fetchSatWritingChapter7FromSupabase(): Promise<{ data: Ful
     setLocalStorageCache('sat_writing_ch7_cache', result);
     return { data: result, error: null };
   } catch (err: any) {
-    console.error('Error fetching SAT Writing Chapter 7 from Supabase:', err);
+    console.warn('Notice fetching SAT Writing Chapter 7 from Supabase:', err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -3441,8 +3441,8 @@ export async function fetchSatDrillFromSupabase(drillId: number): Promise<{ data
   try {
     const timeoutPromise = new Promise<{ data: null; error: any }>((_, reject) => {
       timerId = setTimeout(() => {
-        reject(new Error(`SAT Drill ${drillId} fetch timed out (10s limit exceeded)`));
-      }, 10000);
+        reject(new Error(`SAT Drill ${drillId} fetch timed out (30s limit exceeded)`));
+      }, 30000);
       // Unref if in Node environment to prevent hanging tests
       if (typeof (timerId as any)?.unref === 'function') {
         (timerId as any).unref();

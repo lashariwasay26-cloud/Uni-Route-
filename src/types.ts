@@ -1,4 +1,4 @@
-export type HubId = 'overview' | 'scholarship' | 'sat' | 'essay' | 'pakistani' | 'ai-analysis';
+export type HubId = 'overview' | 'scholarship' | 'sat' | 'pakistani' | 'match';
 
 export interface FloatingHubItem {
   id: HubId;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bookmark, ExternalLink, Trash2, X, Download, Building2, Globe, Sparkles } from 'lucide-react';
+import { Bookmark, Trash2, X, Download, Building2, Globe } from 'lucide-react';
 import { UniversityTrackItem } from '../types';
 import { getUniversityLogo } from '../utils/universityUtils';
 
@@ -46,25 +46,27 @@ export const SavedUniversitiesModal: React.FC<SavedUniversitiesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 text-slate-100 shadow-2xl max-h-[88vh] flex flex-col justify-between relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 text-slate-900 dark:text-slate-100 shadow-2xl max-h-[88vh] flex flex-col justify-between relative">
         <div>
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                <Bookmark className="w-4 h-4 fill-amber-400" />
+              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200/70 dark:border-blue-800/60 flex items-center justify-center">
+                <Bookmark className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-lg sm:text-xl font-black text-white">
+                <h3 className="text-lg font-extrabold text-slate-950 dark:text-white">
                   Saved Universities ({savedUniversities.length})
                 </h3>
-                <p className="text-xs text-slate-400">Your bookmarked colleges and target institutions</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Your bookmarked colleges and target institutions
+                </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               title="Close"
             >
               <X className="w-4 h-4" />
@@ -72,12 +74,12 @@ export const SavedUniversitiesModal: React.FC<SavedUniversitiesModalProps> = ({
           </div>
 
           {/* List */}
-          <div className="mt-4 space-y-3 overflow-y-auto max-h-[52vh] pr-1.5 scrollbar-thin">
+          <div className="mt-4 space-y-2.5 overflow-y-auto max-h-[52vh] pr-1">
             {savedUniversities.length === 0 ? (
-              <div className="text-center py-12 text-slate-500 text-xs space-y-2">
-                <Building2 className="w-10 h-10 text-slate-600 mx-auto" />
-                <p className="font-bold text-slate-400 text-sm">No saved universities yet</p>
-                <p className="max-w-xs mx-auto text-slate-500">
+              <div className="text-center py-12 text-slate-500 dark:text-slate-400 text-xs space-y-2">
+                <Building2 className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
+                <p className="font-bold text-slate-700 dark:text-slate-300 text-sm">No saved universities yet</p>
+                <p className="max-w-xs mx-auto">
                   Click the bookmark icon on any university card to build your personalized shortlist.
                 </p>
               </div>
@@ -87,7 +89,7 @@ export const SavedUniversitiesModal: React.FC<SavedUniversitiesModalProps> = ({
                 return (
                   <div
                     key={uni.id}
-                    className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/90 flex items-center justify-between gap-3 text-xs hover:border-slate-700 transition-all"
+                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
                   >
                     <div
                       className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"
@@ -96,35 +98,35 @@ export const SavedUniversitiesModal: React.FC<SavedUniversitiesModalProps> = ({
                         onSelectUniversity?.(uni);
                       }}
                     >
-                      {/* Mini Logo */}
                       <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center font-black shadow-xs shrink-0 text-white select-none overflow-hidden"
+                        className="w-10 h-10 rounded-xl flex items-center justify-center font-black shrink-0 text-white select-none overflow-hidden"
                         style={logoInfo.logoStyle}
                       >
-                        <span className="text-xs font-black text-white drop-shadow-xs">{logoInfo.logoText.slice(0, 4)}</span>
+                        <span className="text-xs font-black text-white">{logoInfo.logoText.slice(0, 4)}</span>
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="font-extrabold text-white text-sm truncate hover:text-indigo-400 transition-colors">
+                          <h4 className="font-bold text-slate-950 dark:text-white text-sm truncate hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                             {uni.universityName}
                           </h4>
                           <span className="text-xs shrink-0">{uni.flag}</span>
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-slate-400 text-[11px] flex-wrap">
+                        <div className="flex items-center gap-1.5 mt-0.5 text-slate-500 dark:text-slate-400 text-[11px] flex-wrap tabular-nums">
                           <span className="flex items-center gap-1">
-                            <Globe className="w-3 h-3 text-slate-500" />
+                            <Globe className="w-3 h-3" />
                             {uni.location}
                           </span>
-                          <span>•</span>
-                          <span className="text-indigo-300 font-medium">Acceptance: {uni.acceptanceRate}</span>
-                          <span>•</span>
-                          <span className="text-slate-300">{uni.hasFullRide ? 'Full Ride' : uni.financialAidType}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-blue-700 dark:text-blue-400 font-medium">
+                            Acceptance: {uni.acceptanceRate}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{uni.hasFullRide ? 'Full Ride' : uni.financialAidType}</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Actions */}
                     <div className="flex items-center gap-1.5 shrink-0">
                       {onSelectUniversity && (
                         <button
@@ -132,14 +134,14 @@ export const SavedUniversitiesModal: React.FC<SavedUniversitiesModalProps> = ({
                             onClose();
                             onSelectUniversity(uni);
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-600 text-white font-bold text-[11px] transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition-colors cursor-pointer"
                         >
                           View
                         </button>
                       )}
                       <button
                         onClick={() => onRemoveBookmark(uni.id)}
-                        className="p-2 rounded-lg bg-slate-800 hover:bg-rose-950/80 hover:text-rose-400 text-slate-400 transition-colors cursor-pointer"
+                        className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-600 dark:hover:text-rose-400 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
                         title="Remove bookmark"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -154,13 +156,13 @@ export const SavedUniversitiesModal: React.FC<SavedUniversitiesModalProps> = ({
 
         {/* Footer Actions */}
         {savedUniversities.length > 0 && (
-          <div className="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
-            <span className="text-xs text-slate-400">
+          <div className="mt-5 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               {savedUniversities.length} {savedUniversities.length === 1 ? 'university' : 'universities'} saved
             </span>
             <button
               onClick={handleExportList}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Shortlist (.txt)</span>

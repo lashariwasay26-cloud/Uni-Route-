@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, Lock, ShieldAlert, CheckCircle2, AlertCircle, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { X, Mail, Lock, CheckCircle2, AlertCircle, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 interface AuthModalProps {
@@ -22,11 +23,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
   const [success, setSuccess] = useState<string | null>(null);
 
   const isSupabase = isSupabaseConfigured();
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const clearPollTimer = () => {
+    if (pollTimerRef.current) {
+      clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearPollTimer();
+  }, []);
 
   // Automatically close modal when authentication event fires globally
   useEffect(() => {
     const handleAuthChange = (e: any) => {
       if (e.detail?.user) {
+        clearPollTimer();
         onClose();
       }
     };
@@ -104,11 +118,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
                 onClose();
               }, 1200);
             } else {
-              setSuccess('Account registered! If confirmation is required, please check your inbox.');
-              // Even without immediate session, notify success
+              setSuccess('Account created! Please check your email inbox and click the confirmation link before signing in.');
               setTimeout(() => {
                 setIsSignUp(false);
-              }, 2000);
+              }, 2500);
             }
           }
         } else {
@@ -194,7 +207,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
         }
       }
     } catch (err: any) {
-      setError(err.message || 'An error occurred during authentication.');
+      const msg = String(err?.message || '');
+      if (/email not confirmed/i.test(msg)) {
+        setError('Your email is not confirmed yet. Please check your inbox for the verification link, or use Continue with Google.');
+      } else if (/invalid login credentials/i.test(msg)) {
+        setError('Incorrect email or password. If you originally signed up with Google, tap Continue with Google.');
+      } else {
+        setError(msg || 'An error occurred during authentication.');
+      }
     } finally {
       setLoading(false);
     }
@@ -207,12 +227,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
 
     try {
       if (isSupabase && supabase) {
+        const nonce =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID().replace(/-/g, '') + Math.random().toString(36).slice(2, 10)
+            : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+
+        const redirectUrl = `${window.location.origin}?oauth_nonce=${encodeURIComponent(nonce)}`;
+
         const { data, error: oAuthError } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: window.location.origin,
+            redirectTo: redirectUrl,
             skipBrowserRedirect: true,
-          }
+          },
         });
         if (oAuthError) throw oAuthError;
 
@@ -224,21 +251,69 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
           );
 
           if (!authWindow) {
-            setError('Popup blocked! Please allow popups for this site to sign in with Google.');
+            setError('Popup blocked! Please allow popups for this site to sign in with Google, or sign in with email below.');
           } else {
-            setSuccess('Google sign-in window opened. Please complete your sign-in.');
-            const pollTimer = setInterval(async () => {
-              if (authWindow.closed) {
-                clearInterval(pollTimer);
-                if (isSupabase && supabase) {
+            setSuccess('Finish signing in with Google in the opened tab. This window will sign you in automatically once complete.');
+            clearPollTimer();
+            const startedAt = Date.now();
+            pollTimerRef.current = setInterval(async () => {
+              // Stop polling after 3 minutes
+              if (Date.now() - startedAt > 3 * 60 * 1000) {
+                clearPollTimer();
+                setSuccess(null);
+                setError('Google sign-in timed out. Please try again or use email & password.');
+                return;
+              }
+
+              // 1. Check ephemeral server handoff relay (works across Chrome COOP & partitioned iframes)
+              try {
+                const res = await fetch(`/api/auth-handoff/${encodeURIComponent(nonce)}`, {
+                  cache: 'no-store',
+                });
+                if (res.ok) {
+                  const payload = await res.json();
+                  if (payload?.ready && payload.error) {
+                    clearPollTimer();
+                    setSuccess(null);
+                    setError(`Google sign-in failed: ${payload.error}`);
+                    return;
+                  }
+                  if (payload?.ready && payload.access_token && payload.refresh_token && supabase) {
+                    clearPollTimer();
+                    const { data: sessData } = await supabase.auth.setSession({
+                      access_token: payload.access_token,
+                      refresh_token: payload.refresh_token,
+                    });
+                    if (sessData?.session?.user) {
+                      const userObj = {
+                        email: sessData.session.user.email || '',
+                        id: sessData.session.user.id,
+                      };
+                      onAuthSuccess(userObj);
+                      window.dispatchEvent(
+                        new CustomEvent('uniroute-auth-change', { detail: { user: sessData.session.user } })
+                      );
+                      onClose();
+                      return;
+                    }
+                  }
+                }
+              } catch {
+                // Keep polling on transient network blip
+              }
+
+              // 2. Also check local session in case popup shared storage with this frame
+              try {
+                if (supabase) {
                   const { data: { session } } = await supabase.auth.getSession();
                   if (session?.user) {
+                    clearPollTimer();
                     onAuthSuccess({ email: session.user.email || '', id: session.user.id });
                     onClose();
                   }
                 }
-              }
-            }, 600);
+              } catch {}
+            }, 1200);
           }
         } else {
           throw new Error('Could not generate Google sign-in URL.');
@@ -279,77 +354,77 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
     setConfirmPassword('');
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60">
+  return createPortal(
+    <div className="fixed inset-0 z-[1200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-[2px] overflow-y-auto">
       {/* Backdrop click to close */}
-      <div className="absolute inset-0" onClick={onClose} />
+      <div className="fixed inset-0" onClick={onClose} />
 
       {/* Modal Dialog */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="bg-white border border-slate-200 rounded-[28px] max-w-md w-full p-6 sm:p-8 shadow-2xl relative z-10 overflow-hidden"
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative z-10 my-auto"
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-6 right-6 p-2 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-all cursor-pointer"
+          className="absolute top-6 right-6 p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Brand Banner */}
         <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-9 h-9 rounded-xl bg-slate-950 text-white font-extrabold text-base flex items-center justify-center shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 font-extrabold text-base flex items-center justify-center shadow-xs">
             U
           </div>
-          <span className="font-extrabold text-lg tracking-tight text-slate-950">
-            Uni Route Portal
+          <span className="font-extrabold text-lg tracking-tight text-slate-950 dark:text-white">
+            Uni Route
           </span>
         </div>
 
         {customMessage && (
-          <div className="mb-5 p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100 flex items-start gap-2.5 text-xs text-indigo-950 font-medium leading-relaxed">
-            <Sparkles className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+          <div className="mb-5 p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/70 flex items-start gap-2.5 text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+            <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-extrabold block text-indigo-900 mb-0.5">Full Account Required</span>
+              <span className="font-bold block text-blue-800 dark:text-blue-300 mb-0.5">Account Required</span>
               {customMessage}
             </div>
           </div>
         )}
 
         {/* Tab Selection */}
-        <div className="flex border-b border-slate-200 mb-6">
+        <div className="flex border-b border-slate-200 dark:border-slate-800 mb-6">
           <button
             type="button"
             onClick={() => handleSwitchTab(false)}
-            className={`flex-1 pb-3 text-sm font-extrabold transition-all relative ${
-              !isSignUp ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'
+            className={`flex-1 pb-3 text-sm font-bold transition-all relative cursor-pointer ${
+              !isSignUp ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
             }`}
           >
             Sign In
             {!isSignUp && (
               <motion.div
                 layoutId="activeTabUnderline"
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400"
               />
             )}
           </button>
           <button
             type="button"
             onClick={() => handleSwitchTab(true)}
-            className={`flex-1 pb-3 text-sm font-extrabold transition-all relative ${
-              isSignUp ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'
+            className={`flex-1 pb-3 text-sm font-bold transition-all relative cursor-pointer ${
+              isSignUp ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
             }`}
           >
             Create Account
             {isSignUp && (
               <motion.div
                 layoutId="activeTabUnderline"
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400"
               />
             )}
           </button>
@@ -357,13 +432,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
 
         {/* Title */}
         <div className="space-y-1.5 mb-6 text-left">
-          <h3 className="text-lg font-black text-slate-950 tracking-tight leading-none">
+          <h3 className="text-lg font-extrabold text-slate-950 dark:text-white tracking-tight leading-none">
             {isSignUp ? 'Sign up for Uni Route' : 'Sign in to Your Account'}
           </h3>
-          <p className="text-xs text-slate-500 leading-normal">
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-normal">
             {isSignUp
-              ? 'Lock in your target SAT scores, track diagnostics, and save scholarship tracks.'
-              : 'Restore your practice logs, AI profiles, and custom essay drafts.'}
+              ? 'Save your SAT scores, practice progress, and shortlisted universities.'
+              : 'Restore your SAT practice progress and bookmarked universities.'}
           </p>
         </div>
 
@@ -374,9 +449,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="p-3.5 mb-4 rounded-xl bg-rose-50 border border-rose-100 flex items-start gap-2.5 text-xs text-rose-800 text-left"
+              className="p-3.5 mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-800/70 flex items-start gap-2.5 text-xs text-rose-800 dark:text-rose-200 text-left"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
               <span>{error}</span>
             </motion.div>
           )}
@@ -386,9 +461,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="p-3.5 mb-4 rounded-xl bg-emerald-50 border border-emerald-100 flex items-start gap-2.5 text-xs text-emerald-800 text-left"
+              className="p-3.5 mb-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 flex items-start gap-2.5 text-xs text-emerald-800 dark:text-emerald-200 text-left"
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
               <span>{success}</span>
             </motion.div>
           )}
@@ -399,7 +474,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
           type="button"
           onClick={handleGoogleSignIn}
           disabled={loading}
-          className="w-full h-11 rounded-xl border border-slate-200 bg-white text-slate-700 font-extrabold text-sm hover:bg-slate-50 hover:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all cursor-pointer flex items-center justify-center gap-2.5 shadow-2xs"
+          className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-100 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 focus:ring-4 focus:ring-slate-100 dark:focus:ring-slate-800 transition-all cursor-pointer flex items-center justify-center gap-2.5 shadow-2xs"
         >
           <svg className="w-4.5 h-4.5 shrink-0" viewBox="0 0 24 24" width="18" height="18">
             <path
@@ -424,8 +499,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
 
         {/* Divider */}
         <div className="relative my-5 flex items-center justify-center">
-          <div className="absolute inset-x-0 h-px bg-slate-100" />
-          <span className="relative bg-white px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="absolute inset-x-0 h-px bg-slate-200 dark:bg-slate-800" />
+          <span className="relative bg-white dark:bg-slate-900 px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             Or continue with email
           </span>
         </div>
@@ -434,7 +509,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
         <form onSubmit={handleAuth} className="space-y-4 text-left">
           {/* Email Address */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
               Email Address
             </label>
             <div className="relative">
@@ -445,7 +520,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
-                className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50/50 hover:bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-sm outline-none transition-all"
+                className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-950 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 text-sm outline-none transition-all"
               />
               <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             </div>
@@ -453,7 +528,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
 
           {/* Password */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
               Password
             </label>
             <div className="relative">
@@ -464,13 +539,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
-                className="w-full h-11 pl-10 pr-10 rounded-xl bg-slate-50/50 hover:bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-sm outline-none transition-all"
+                className="w-full h-11 pl-10 pr-10 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-950 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 text-sm outline-none transition-all"
               />
               <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -485,7 +560,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
               exit={{ opacity: 0, height: 0 }}
               className="space-y-1.5 overflow-hidden"
             >
-              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 Confirm Password
               </label>
               <div className="relative">
@@ -496,7 +571,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={loading}
-                  className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50/50 hover:bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-sm outline-none transition-all"
+                  className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-950 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 text-sm outline-none transition-all"
                 />
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               </div>
@@ -507,7 +582,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 mt-2 rounded-xl bg-indigo-600 text-white font-extrabold text-sm hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-100 transition-all cursor-pointer flex items-center justify-center gap-2"
+            className="w-full h-11 mt-2 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-950 transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             {loading ? (
               <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
@@ -520,25 +595,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
           </button>
         </form>
 
-        {/* Security / IDP Notice Footer */}
-        <div className="mt-6 pt-4 border-t border-slate-100 flex items-start gap-2 text-[10px] text-slate-400 leading-normal text-left">
-          {isSupabase ? (
-            <>
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-indigo-600 mt-0.5" />
-              <span>
-                <strong>Supabase IDP Active</strong>: Credential validation and JWT-token sessions are encrypted and managed directly on Supabase's secure servers.
-              </span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4 shrink-0 text-amber-500 mt-0.5" />
-              <span>
-                <strong>Sandbox Auth Simulator Active</strong>: Running in client-side secure environment. Fully compatible with production database rules upon adding keys.
-              </span>
-            </>
-          )}
+        {/* Security Notice Footer */}
+        <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-start gap-2 text-[11px] text-slate-500 dark:text-slate-400 leading-normal text-left">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
+          <span>
+            Your sessions and saved progress are securely synced to your account.
+          </span>
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body
   );
 };

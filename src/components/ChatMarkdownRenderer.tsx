@@ -35,7 +35,7 @@ function renderInlineText(text: string, isUser: boolean = false): React.ReactNod
               target="_blank"
               rel="noreferrer"
               className={`underline font-semibold transition-colors ${
-                isUser ? 'text-white' : 'text-indigo-600 hover:text-indigo-800'
+                isUser ? 'text-white' : 'text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300'
               }`}
             >
               {linkMatch[1]}
@@ -48,7 +48,7 @@ function renderInlineText(text: string, isUser: boolean = false): React.ReactNod
           return (
             <strong
               key={idx}
-              className={`font-bold italic ${isUser ? 'text-white' : 'text-slate-950'}`}
+              className={`font-bold italic ${isUser ? 'text-white' : 'text-slate-950 dark:text-white'}`}
             >
               {token.slice(3, -3)}
             </strong>
@@ -60,7 +60,7 @@ function renderInlineText(text: string, isUser: boolean = false): React.ReactNod
           return (
             <strong
               key={idx}
-              className={`font-bold ${isUser ? 'text-white' : 'text-slate-950'}`}
+              className={`font-bold ${isUser ? 'text-white' : 'text-slate-950 dark:text-white'}`}
             >
               {token.slice(2, -2)}
             </strong>
@@ -75,7 +75,7 @@ function renderInlineText(text: string, isUser: boolean = false): React.ReactNod
               className={`px-1.5 py-0.5 rounded text-[11px] font-mono ${
                 isUser
                   ? 'bg-white/20 text-white'
-                  : 'bg-slate-200/80 text-indigo-900 border border-slate-300/60'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-blue-900 dark:text-blue-300 border border-slate-300/60 dark:border-slate-700'
               }`}
             >
               {token.slice(1, -1)}
@@ -92,7 +92,7 @@ function renderInlineText(text: string, isUser: boolean = false): React.ReactNod
           return (
             <em
               key={idx}
-              className={`italic ${isUser ? 'text-slate-200' : 'text-slate-900'}`}
+              className={`italic ${isUser ? 'text-slate-200' : 'text-slate-900 dark:text-slate-100'}`}
             >
               {token.slice(1, -1)}
             </em>
@@ -134,13 +134,13 @@ export const ChatMarkdownRenderer: React.FC<ChatMarkdownRendererProps> = ({
     renderedElements.push(
       <ul key={`list-${keyPrefix}`} className="my-2 space-y-1.5 pl-0.5">
         {currentList.map((item, idx) => (
-          <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+          <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
             {item.type === 'ordered' ? (
-              <span className="font-bold text-indigo-600 text-xs shrink-0 min-w-[1.25rem] mt-0.5">
+              <span className="font-bold text-blue-600 dark:text-blue-400 text-xs shrink-0 min-w-[1.25rem] mt-0.5">
                 {item.number}
               </span>
             ) : (
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 mt-2 shrink-0" />
             )}
             <div className="flex-1 min-w-0">
               {renderInlineText(item.text, false)}
@@ -175,7 +175,7 @@ export const ChatMarkdownRenderer: React.FC<ChatMarkdownRendererProps> = ({
         renderedElements.push(
           <h3
             key={`h-${i}`}
-            className="font-extrabold text-slate-950 text-sm sm:text-base mt-3 mb-1.5 pb-1 border-b border-slate-200/80 tracking-tight"
+            className="font-extrabold text-slate-950 dark:text-white text-sm sm:text-base mt-3 mb-1.5 pb-1 border-b border-slate-200/80 dark:border-slate-700 tracking-tight"
           >
             {renderInlineText(titleText, false)}
           </h3>
@@ -184,7 +184,7 @@ export const ChatMarkdownRenderer: React.FC<ChatMarkdownRendererProps> = ({
         renderedElements.push(
           <h4
             key={`h-${i}`}
-            className="font-bold text-slate-900 text-xs sm:text-sm mt-2.5 mb-1 tracking-tight"
+            className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm mt-2.5 mb-1 tracking-tight"
           >
             {renderInlineText(titleText, false)}
           </h4>
@@ -223,7 +223,7 @@ export const ChatMarkdownRenderer: React.FC<ChatMarkdownRendererProps> = ({
       renderedElements.push(
         <div
           key={`quote-${i}`}
-          className="border-l-2 border-indigo-500 pl-3 py-1 my-1.5 bg-indigo-50/40 rounded-r-lg text-xs sm:text-sm text-slate-700 italic"
+          className="border-l-2 border-blue-500 pl-3 py-1 my-1.5 bg-blue-50/40 dark:bg-blue-950/40 rounded-r-lg text-xs sm:text-sm text-slate-700 dark:text-slate-300 italic"
         >
           {renderInlineText(quoteText, false)}
         </div>
@@ -236,7 +236,7 @@ export const ChatMarkdownRenderer: React.FC<ChatMarkdownRendererProps> = ({
     renderedElements.push(
       <p
         key={`p-${i}`}
-        className="text-xs sm:text-sm leading-relaxed text-slate-800 my-1"
+        className="text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200 my-1"
       >
         {renderInlineText(trimmed, false)}
       </p>

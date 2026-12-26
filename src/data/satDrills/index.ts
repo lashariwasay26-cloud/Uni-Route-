@@ -27,11 +27,6 @@ if (typeof window !== 'undefined') {
       drillDataCache[i] = cached;
     }
   }
-
-  // Pre-fetch all drills in background (non-blocking)
-  setTimeout(() => {
-    prefetchAllDrills();
-  }, 100);
 }
 
 /**

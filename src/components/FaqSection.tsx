@@ -29,15 +29,9 @@ const FAQS: FaqItem[] = [
   },
   {
     id: 'faq-4',
-    category: 'AI Counselor',
-    question: 'How does the Gemini AI Profile Counselor analyze my university chances?',
-    answer: 'The AI Counselor evaluates your GPA, standardized test scores (SAT/IELTS), extracurricular achievements, and intended major against historical admissions thresholds to group universities into Reach, Target, and Safety tiers.',
-  },
-  {
-    id: 'faq-5',
-    category: 'Common App Essay',
-    question: 'Can I get feedback on my Common Application essay draft?',
-    answer: 'Yes, the Essay Hub offers an interactive workshop with real accepted Ivy League sample essays, hook strength indicators, word count trackers, and instant structural feedback.',
+    category: 'Best Match',
+    question: 'How does Find Your Best Match recommend universities?',
+    answer: 'Enter your region, preferred country, degree level, funding priority, optional SAT/IELTS scores, and intended major. Uni Route ranks live universities from the catalog that fit your criteria and explains why each matched.',
   },
 ];
 
@@ -49,49 +43,47 @@ export const FaqSection: React.FC = () => {
   };
 
   return (
-    <section id="faq-section" className="mt-12 pt-8 border-t border-slate-200/60 max-w-2xl mx-auto px-4">
-      {/* Section Header */}
+    <section id="faq-section" className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 max-w-2xl mx-auto px-4">
       <div className="text-center mb-6">
-        <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100/80 text-indigo-700 text-[11px] font-bold mb-2">
-          <HelpCircle className="w-3 h-3" />
+        <div className="inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 text-xs font-semibold mb-1.5">
+          <HelpCircle className="w-3.5 h-3.5" />
           Got Questions?
         </div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight">
           Frequently Asked Questions
         </h2>
-        <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
           Quick answers about Uni Route, university admissions, and scholarship applications.
         </p>
       </div>
 
-      {/* Accordion FAQ List - Sleeker, smaller cards */}
       <div className="space-y-2">
         {FAQS.map((faq) => {
           const isOpen = openId === faq.id;
           return (
             <div
               key={faq.id}
-              className="bg-white border border-slate-200/80 rounded-xl overflow-hidden transition-all shadow-[0_2px_6px_rgba(0,0,0,0.02)] hover:border-slate-300"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden transition-colors hover:border-blue-300 dark:hover:border-blue-700"
             >
               <button
                 onClick={() => toggleFaq(faq.id)}
-                className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 font-bold text-xs sm:text-sm text-slate-900 focus:outline-none cursor-pointer"
+                className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <span className="text-indigo-600 font-extrabold text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100/80 shrink-0">
-                    {faq.category}
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="text-blue-700 dark:text-blue-400 font-bold text-[11px] shrink-0">
+                    {faq.category} ·
                   </span>
-                  <span className="line-clamp-1">{faq.question}</span>
+                  <span className="truncate">{faq.question}</span>
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ${
-                    isOpen ? 'rotate-180 text-indigo-600' : ''
+                    isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''
                   }`}
                 />
               </button>
 
               {isOpen && (
-                <div className="px-4 pb-3.5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
+                <div className="px-4 pb-3.5 pt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50">
                   {faq.answer}
                 </div>
               )}

@@ -1,4 +1,11 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-blue-500: #60a5fa;
+  --color-blue-600: #3b82f6;
+  --color-blue-700: #2563eb;
+}
 
 @layer base {
   *, ::before, ::after {
@@ -18,7 +25,18 @@
     text-rendering: geometricPrecision;
     color: #0f172a;
     background-color: #f6f8fc;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
+
+  .dark body {
+    color: #f1f5f9;
+    background-color: #020617;
+  }
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Force crystal-clear vector text rendering without GPU raster blur */
@@ -38,3 +56,53 @@ svg {
   shape-rendering: geometricPrecision;
   image-rendering: -webkit-optimize-contrast;
 }
+
+/* Signature College Board Bluebook dashed top/bottom divider stripe */
+.bluebook-divider {
+  height: 3px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #1e3a8a 0px,
+    #1e3a8a 18px,
+    transparent 18px,
+    transparent 24px,
+    #64748b 24px,
+    #64748b 42px,
+    transparent 42px,
+    transparent 48px,
+    #2563eb 48px,
+    #2563eb 66px,
+    transparent 66px,
+    transparent 72px,
+    #475569 72px,
+    #475569 90px,
+    transparent 90px,
+    transparent 96px
+  );
+  opacity: 0.78;
+}
+
+.dark .bluebook-divider {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #3b82f6 0px,
+    #3b82f6 18px,
+    transparent 18px,
+    transparent 24px,
+    #475569 24px,
+    #475569 42px,
+    transparent 42px,
+    transparent 48px,
+    #60a5fa 48px,
+    #60a5fa 66px,
+    transparent 66px,
+    transparent 72px,
+    #334155 72px,
+    #334155 90px,
+    transparent 90px,
+    transparent 96px
+  );
+  opacity: 0.7;
+}
+

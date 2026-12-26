@@ -185,8 +185,8 @@ export const SatDrillsHub: React.FC = () => {
       {/* Clean Top Header Banner with Overall Progress Metrics */}
       <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold">
+            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
             <span>Digital SAT Adaptive Practice Drills</span>
           </div>
           
@@ -226,9 +226,9 @@ export const SatDrillsHub: React.FC = () => {
               </span>
             </div>
 
-            <div className="flex-1 md:flex-none p-3.5 sm:p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 text-center min-w-[120px]">
-              <span className="text-[10px] uppercase font-bold text-indigo-700 block">Peak Score</span>
-              <span className="text-lg sm:text-xl font-black text-indigo-950 block mt-0.5">
+            <div className="flex-1 md:flex-none p-3.5 sm:p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-center min-w-[120px]">
+              <span className="text-[10px] uppercase font-bold text-blue-700 block">Peak Score</span>
+              <span className="text-lg sm:text-xl font-black text-blue-950 block mt-0.5">
                 {highestOverallScore !== null ? `${highestOverallScore}` : '—'}
               </span>
             </div>
@@ -253,7 +253,7 @@ export const SatDrillsHub: React.FC = () => {
               key={drill.id}
               className={`bg-white border rounded-2xl p-5 sm:p-6 shadow-xs transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
                 hasActiveProgress
-                  ? 'border-indigo-300 ring-1 ring-indigo-500/20'
+                  ? 'border-blue-300 ring-1 ring-blue-500/20'
                   : hasCompleted
                   ? 'border-emerald-300/80'
                   : 'border-slate-200/90 hover:border-slate-300'
@@ -261,7 +261,7 @@ export const SatDrillsHub: React.FC = () => {
             >
               <div className="space-y-2 max-w-xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">
                     Drill #{drill.id}
                   </span>
                   
@@ -297,7 +297,7 @@ export const SatDrillsHub: React.FC = () => {
                   {hasActiveProgress && (
                     <>
                       <span>•</span>
-                      <span className="text-indigo-600 font-bold">{answeredCount} questions answered</span>
+                      <span className="text-blue-600 font-bold">{answeredCount} questions answered</span>
                     </>
                   )}
                 </div>
@@ -310,7 +310,7 @@ export const SatDrillsHub: React.FC = () => {
                     onClick={() => handleViewPastResults(drill.id)}
                     className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                   >
-                    <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                    <FileText className="w-3.5 h-3.5 text-blue-600" />
                     <span>View Last Report</span>
                   </button>
                 )}

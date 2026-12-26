@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { saveSatPracticeProgress } from '../../lib/userStorage';
+import { logSatMistake, recordQuestionAttempt } from '../../data/satHub/satHubStorage';
 import { shuffleExerciseGroupQuestions } from '../../utils/questionShuffler';
 import { InteractivePageLoader } from '../InteractivePageLoader';
 import { BookOpen, CheckCircle2, XCircle, ChevronRight, HelpCircle, Sparkles, Layers, ShieldCheck, Target, ArrowRight, ArrowLeft, RefreshCw, Award, Lightbulb, AlertTriangle, Zap, FileText, Check } from 'lucide-react';
@@ -184,10 +185,10 @@ function cleanInlineMarkdown(str: string): React.ReactNode {
     <>
       {parts.map((part, i) => {
         if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-          return <strong key={i} className="font-extrabold text-slate-950">{part.slice(2, -2)}</strong>;
+          return <strong key={i} className="font-extrabold text-slate-950 dark:text-white">{part.slice(2, -2)}</strong>;
         }
         if (part.startsWith('*') && part.endsWith('*') && part.length >= 2 && !part.startsWith('**')) {
-          return <em key={i} className="italic text-slate-900">{part.slice(1, -1)}</em>;
+          return <em key={i} className="italic text-slate-900 dark:text-slate-100">{part.slice(1, -1)}</em>;
         }
         return part;
       })}
@@ -207,7 +208,7 @@ function renderFormattedContent(content: string) {
     if (tableBuffer.length < 2) {
       tableBuffer.forEach((tblLine, tblIdx) => {
         elements.push(
-          <p key={`${keyPrefix}-t-${tblIdx}`} className="text-xs sm:text-sm font-medium text-slate-900 leading-relaxed my-0.5">
+          <p key={`${keyPrefix}-t-${tblIdx}`} className="text-xs sm:text-sm font-medium text-slate-900 leading-relaxed my-0.5 dark:text-slate-100">
             {cleanInlineMarkdown(tblLine)}
           </p>
         );
@@ -221,10 +222,10 @@ function renderFormattedContent(content: string) {
     const dataRows = tableBuffer.slice(2).map(r => r.split('|').map(s => s.trim()).filter(Boolean));
 
     elements.push(
-      <div key={`table-${keyPrefix}`} className="my-4 overflow-x-auto rounded-2xl border-2 border-slate-300/80 bg-white shadow-2xs">
+      <div key={`table-${keyPrefix}`} className="my-4 overflow-x-auto rounded-2xl border-2 border-slate-300/80 bg-white shadow-2xs dark:bg-slate-900">
         <table className="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
-            <tr className="bg-slate-900 text-white font-extrabold border-b border-slate-900">
+            <tr className="bg-slate-900 dark:bg-slate-800 text-white font-extrabold border-b border-slate-900">
               {headers.map((h, hIdx) => (
                 <th key={hIdx} className="py-2.5 px-3.5 border-r border-slate-700 last:border-r-0 tracking-wide text-xs sm:text-sm">
                   {cleanInlineMarkdown(h)}
@@ -232,11 +233,11 @@ function renderFormattedContent(content: string) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
             {dataRows.map((row, rIdx) => (
               <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50/70 hover:bg-slate-100/70'}>
                 {row.map((cell, cIdx) => (
-                  <td key={cIdx} className="py-2.5 px-3.5 border-r border-slate-200 last:border-r-0 font-medium text-slate-900">
+                  <td key={cIdx} className="py-2.5 px-3.5 border-r border-slate-200 last:border-r-0 font-medium text-slate-900 dark:border-slate-800 dark:text-slate-100">
                     {cleanInlineMarkdown(cell)}
                   </td>
                 ))}
@@ -269,8 +270,8 @@ function renderFormattedContent(content: string) {
     if (/^#+\s+/.test(trimmed)) {
       const title = trimmed.replace(/^#+\s+/, '');
       elements.push(
-        <div key={idx} className="font-extrabold text-slate-950 text-xs sm:text-sm pt-2 pb-1 flex items-center gap-2 border-b border-slate-200">
-          <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>
+        <div key={idx} className="font-extrabold text-slate-950 text-xs sm:text-sm pt-2 pb-1 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 dark:text-white">
+          <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
           <span>{cleanInlineMarkdown(title)}</span>
         </div>
       );
@@ -280,8 +281,8 @@ function renderFormattedContent(content: string) {
     // Section or Step labels
     if ((/^([A-Z0-9\s—–\-\:\(\)]+)\:$/i.test(trimmed) && trimmed.length < 80) || /^STEP\s+\d+/i.test(trimmed)) {
       elements.push(
-        <div key={idx} className="font-extrabold text-slate-950 text-xs sm:text-sm pt-1.5 pb-0.5 flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>
+        <div key={idx} className="font-extrabold text-slate-950 text-xs sm:text-sm pt-1.5 pb-0.5 flex items-center gap-2 dark:text-white">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
           <span>{cleanInlineMarkdown(trimmed)}</span>
         </div>
       );
@@ -297,7 +298,7 @@ function renderFormattedContent(content: string) {
     ) {
       const quoteText = trimmed.replace(/^>\s*/, '');
       elements.push(
-        <div key={idx} className="my-1.5 p-3 sm:p-3.5 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono">
+        <div key={idx} className="my-1.5 p-3 sm:p-3.5 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono dark:bg-slate-900 dark:border-slate-800 dark:text-white">
           {cleanInlineMarkdown(quoteText)}
         </div>
       );
@@ -310,8 +311,8 @@ function renderFormattedContent(content: string) {
       const matchNum = trimmed.match(/^(\d+)[\.\)]/);
       const num = matchNum ? matchNum[1] : '';
       elements.push(
-        <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1">
-          <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+        <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1 dark:text-slate-100">
+          <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs dark:bg-blue-500/20 dark:text-blue-300">
             {num}
           </span>
           <span className="flex-1 pt-0.5">{cleanInlineMarkdown(listText)}</span>
@@ -324,8 +325,8 @@ function renderFormattedContent(content: string) {
     if (/^[\*\-•]\s+/.test(trimmed)) {
       const listText = trimmed.replace(/^[\*\-•]\s+/, '');
       elements.push(
-        <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1">
-          <span className="text-indigo-600 font-black text-base shrink-0 leading-none mt-0.5">•</span>
+        <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1 dark:text-slate-100">
+          <span className="text-blue-600 font-black text-base shrink-0 leading-none mt-0.5 dark:text-blue-400">•</span>
           <span className="flex-1">{cleanInlineMarkdown(listText)}</span>
         </div>
       );
@@ -334,7 +335,7 @@ function renderFormattedContent(content: string) {
 
     // Standard text paragraph
     elements.push(
-      <p key={idx} className="text-xs sm:text-sm font-medium text-slate-900 leading-relaxed my-0.5">
+      <p key={idx} className="text-xs sm:text-sm font-medium text-slate-900 leading-relaxed my-0.5 dark:text-slate-100">
         {cleanInlineMarkdown(trimmed)}
       </p>
     );
@@ -359,8 +360,8 @@ function renderExampleContent(content: string) {
         if (/^#+\s+/.test(trimmed)) {
           const title = trimmed.replace(/^#+\s+/, '');
           return (
-            <div key={pIdx} className="font-extrabold text-slate-950 text-xs sm:text-sm pt-2 pb-1 flex items-center gap-2 border-b border-indigo-100">
-              <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>
+            <div key={pIdx} className="font-extrabold text-slate-950 text-xs sm:text-sm pt-2 pb-1 flex items-center gap-2 border-b border-blue-100 dark:border-blue-500/20 dark:text-white">
+              <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
               <span>{cleanInlineMarkdown(title)}</span>
             </div>
           );
@@ -375,12 +376,12 @@ function renderExampleContent(content: string) {
           return (
             <div key={pIdx} className="space-y-1.5 my-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-200 flex items-center gap-1">
-                  <XCircle className="w-3 h-3 text-rose-600 shrink-0" />
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-200 flex items-center gap-1 dark:bg-rose-500/20 dark:border-rose-500/30 dark:text-rose-200">
+                  <XCircle className="w-3 h-3 text-rose-600 shrink-0 dark:text-rose-400" />
                   <span>✗ Incorrect / SAT Trap Construction</span>
                 </span>
               </div>
-              <div className="p-3.5 sm:p-4 rounded-xl bg-rose-50/40 border border-rose-200 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-rose-50/40 border border-rose-200 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono dark:border-rose-500/30 dark:text-white">
                 {cleanInlineMarkdown(sentence)}
               </div>
             </div>
@@ -392,12 +393,12 @@ function renderExampleContent(content: string) {
           return (
             <div key={pIdx} className="space-y-1.5 my-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200 flex items-center gap-1 dark:bg-emerald-500/20 dark:border-emerald-500/30 dark:text-emerald-200">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0 dark:text-emerald-400" />
                   <span>✓ Correct Grammatical Structure</span>
                 </span>
               </div>
-              <div className="p-3.5 sm:p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono dark:border-emerald-500/30 dark:text-white">
                 {cleanInlineMarkdown(sentence)}
               </div>
             </div>
@@ -429,11 +430,11 @@ function renderExampleContent(content: string) {
 
           return (
             <div key={pIdx} className="space-y-1.5 my-2">
-              <div className="text-[11px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
+              <div className="text-[11px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5 dark:text-slate-300">
+                <FileText className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span>{label}</span>
               </div>
-              <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-950 leading-relaxed shadow-2xs font-mono dark:bg-slate-950/60 dark:border-slate-800 dark:text-white">
                 {cleanInlineMarkdown(text || trimmed)}
               </div>
             </div>
@@ -454,12 +455,12 @@ function renderExampleContent(content: string) {
           trimmed.toLowerCase().startsWith('therefore')
         ) {
           return (
-            <div key={pIdx} className="p-3.5 sm:p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2 text-xs sm:text-sm leading-relaxed shadow-2xs my-2">
-              <div className="font-extrabold text-indigo-950 flex items-center gap-2 border-b border-indigo-200/80 pb-1.5">
-                <Lightbulb className="w-4 h-4 text-indigo-700 shrink-0" />
+            <div key={pIdx} className="p-3.5 sm:p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2 text-xs sm:text-sm leading-relaxed shadow-2xs my-2 dark:bg-blue-500/10 dark:border-blue-500/25">
+              <div className="font-extrabold text-slate-900 flex items-center gap-2 border-b border-blue-200/80 pb-1.5 dark:border-blue-500/25 dark:text-slate-100">
+                <Lightbulb className="w-4 h-4 text-blue-700 shrink-0 dark:text-blue-300" />
                 <span className="text-xs uppercase tracking-wide">SOLUTION WALKTHROUGH — STEP-BY-STEP GRAMMATICAL PROOF</span>
               </div>
-              <p className="text-slate-900 font-medium pt-0.5">
+              <p className="text-slate-900 font-medium pt-0.5 dark:text-slate-100">
                 {cleanInlineMarkdown(trimmed)}
               </p>
             </div>
@@ -472,9 +473,9 @@ function renderExampleContent(content: string) {
           return (
             <div
               key={pIdx}
-              className="flex items-center gap-2 pl-3 py-1 text-xs sm:text-sm font-medium text-slate-800 font-sans"
+              className="flex items-center gap-2 pl-3 py-1 text-xs sm:text-sm font-medium text-slate-800 font-sans dark:text-slate-200"
             >
-              <span className="text-indigo-600 font-bold">→</span>
+              <span className="text-blue-600 font-bold dark:text-blue-400">→</span>
               <span>{cleanInlineMarkdown(stepText)}</span>
             </div>
           );
@@ -488,9 +489,9 @@ function renderExampleContent(content: string) {
           return (
             <div
               key={pIdx}
-              className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1.5 font-sans"
+              className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1.5 font-sans dark:text-slate-100"
             >
-              <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+              <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs dark:bg-blue-500/20 dark:text-blue-300">
                 {num}
               </span>
               <span className="flex-1 pt-0.5">{cleanInlineMarkdown(listText)}</span>
@@ -504,16 +505,16 @@ function renderExampleContent(content: string) {
           return (
             <div
               key={pIdx}
-              className="flex items-start gap-2 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1 font-sans"
+              className="flex items-start gap-2 text-xs sm:text-sm text-slate-900 font-medium leading-relaxed pl-1 my-1 font-sans dark:text-slate-100"
             >
-              <span className="text-indigo-600 font-black text-base shrink-0 leading-none mt-0.5">•</span>
+              <span className="text-blue-600 font-black text-base shrink-0 leading-none mt-0.5 dark:text-blue-400">•</span>
               <span className="flex-1">{cleanInlineMarkdown(listText)}</span>
             </div>
           );
         }
 
         return (
-          <p key={pIdx} className="text-xs sm:text-sm font-medium text-slate-900 leading-relaxed my-0.5">
+          <p key={pIdx} className="text-xs sm:text-sm font-medium text-slate-900 leading-relaxed my-0.5 dark:text-slate-100">
             {cleanInlineMarkdown(trimmed)}
           </p>
         );
@@ -568,14 +569,14 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
           return (
             <div
               key={idx}
-              className="bg-white border-2 border-emerald-500 rounded-xl sm:rounded-2xl p-3 sm:p-6 space-y-2.5 sm:space-y-4 shadow-2xs my-2 sm:my-3 text-slate-900"
+              className="bg-white border border-emerald-200 rounded-xl sm:rounded-2xl p-3 sm:p-6 space-y-2.5 sm:space-y-4 shadow-2xs my-2 sm:my-3 text-slate-900 dark:bg-slate-900 dark:border-emerald-500/30 dark:text-slate-100"
             >
-              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-100 pb-3">
-                <span className="text-xs sm:text-sm font-black text-slate-950 uppercase tracking-wider flex items-center gap-2">
-                  <ShieldCheck className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
+              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-100 pb-3 dark:border-emerald-500/20">
+                <span className="text-xs sm:text-sm font-black text-slate-950 uppercase tracking-wider flex items-center gap-2 dark:text-white">
+                  <ShieldCheck className="w-4.5 h-4.5 text-emerald-600 shrink-0 dark:text-emerald-400" />
                   <span>MASTER PRINCIPLES & CORE RULES</span>
                 </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border-2 border-emerald-500 uppercase tracking-wider shadow-2xs">
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 uppercase tracking-wider shadow-2xs dark:bg-slate-900 dark:border-emerald-500/30 dark:text-emerald-300">
                   Core Rules
                 </span>
               </div>
@@ -587,12 +588,12 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
                     className={subIdx > 0 ? 'pt-3.5 border-t border-emerald-100/90 space-y-2' : 'space-y-2'}
                   >
                     {subBlock.title && (
-                      <div className="text-xs font-black text-slate-950 uppercase tracking-wide flex items-center gap-2">
+                      <div className="text-xs font-black text-slate-950 uppercase tracking-wide flex items-center gap-2 dark:text-white">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                         <span>{cleanInlineMarkdown(cleanTitle(subBlock.title))}</span>
                       </div>
                     )}
-                    <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                    <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed dark:text-slate-200">
                       {renderFormattedContent(subBlock.content)}
                     </div>
                   </div>
@@ -609,25 +610,25 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
           return (
             <div
               key={idx}
-              className="bg-white border-2 border-indigo-200/90 rounded-xl sm:rounded-3xl p-3.5 sm:p-6 space-y-3 sm:space-y-5 shadow-xs my-2 sm:my-3"
+              className="bg-white border border-slate-200 rounded-xl sm:rounded-3xl p-3.5 sm:p-6 space-y-3 sm:space-y-5 shadow-xs my-2 sm:my-3 dark:bg-slate-900 dark:border-slate-800"
             >
-              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-indigo-100 pb-3">
+              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-blue-100 pb-3 dark:border-blue-500/20">
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-indigo-100 text-indigo-700 shrink-0">
+                  <span className="p-1.5 rounded-lg bg-blue-100 text-blue-700 shrink-0 dark:bg-blue-500/20 dark:text-blue-300">
                     <Sparkles className="w-4 h-4" />
                   </span>
-                  <span className="text-xs sm:text-sm font-black text-indigo-950 uppercase tracking-wider">
+                  <span className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider dark:text-slate-100">
                     {cleanTitle(block.title) || 'WORKED EXAMPLE & SOLVED DEMONSTRATION'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 uppercase tracking-wider flex items-center gap-1.5 shadow-2xs dark:bg-emerald-500/20 dark:border-emerald-500/30 dark:text-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                     <span>Solved Demonstration</span>
                   </span>
                 </div>
               </div>
-              <div className="text-xs sm:text-sm text-slate-900 leading-relaxed font-sans space-y-2">
+              <div className="text-xs sm:text-sm text-slate-900 leading-relaxed font-sans space-y-2 dark:text-slate-100">
                 {renderExampleContent(block.content)}
               </div>
             </div>
@@ -639,18 +640,18 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
           return (
             <div
               key={idx}
-              className="bg-rose-50/90 border-2 border-rose-300 rounded-xl sm:rounded-2xl p-3 sm:p-5 space-y-2 sm:space-y-2.5 shadow-2xs my-2 sm:my-3 text-rose-950"
+              className="bg-rose-50/90 border border-rose-200 rounded-xl sm:rounded-2xl p-3 sm:p-5 space-y-2 sm:space-y-2.5 shadow-2xs my-2 sm:my-3 text-rose-950 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-100"
             >
-              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-rose-200/80 pb-2">
-                <span className="text-xs font-black text-rose-950 uppercase tracking-wider flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
+              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-rose-200/80 pb-2 dark:border-rose-500/20">
+                <span className="text-xs font-black text-rose-950 uppercase tracking-wider flex items-center gap-2 dark:text-rose-100">
+                  <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 dark:text-rose-400" />
                   <span>{cleanTitle(block.title) || 'SAT TRAP & COMMON PITFALL'}</span>
                 </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-950 border border-rose-300 uppercase tracking-wider">
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-950 border border-rose-200 uppercase tracking-wider dark:bg-rose-500/20 dark:border-rose-500/30 dark:text-rose-100">
                   High-Frequency Trap
                 </span>
               </div>
-              <div className="text-xs sm:text-sm text-rose-950 font-medium leading-relaxed">
+              <div className="text-xs sm:text-sm text-rose-950 font-medium leading-relaxed dark:text-rose-100">
                 {renderFormattedContent(block.content)}
               </div>
             </div>
@@ -662,18 +663,18 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
           return (
             <div
               key={idx}
-              className="bg-sky-50/90 border-2 border-sky-400 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 text-sky-950"
+              className="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 text-blue-900 dark:bg-blue-500/10 dark:border-blue-500/25 dark:text-blue-200"
             >
-              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-sky-200/80 pb-2">
-                <span className="text-xs font-black text-sky-950 uppercase tracking-wider flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-sky-700 shrink-0" />
+              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-blue-200/80 pb-2 dark:border-blue-500/25">
+                <span className="text-xs font-black text-blue-900 uppercase tracking-wider flex items-center gap-2 dark:text-blue-200">
+                  <Zap className="w-4 h-4 text-blue-600 shrink-0 dark:text-blue-400" />
                   <span>{cleanTitle(block.title) || 'SAT SPEED HEURISTIC & TRICK'}</span>
                 </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-sky-200 text-sky-950 border border-sky-300 uppercase tracking-wider">
-                  Blue Box Method
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200 uppercase tracking-wider dark:bg-blue-500/20 dark:border-blue-500/25 dark:text-blue-200">
+                  Fast Method
                 </span>
               </div>
-              <div className="text-xs sm:text-sm text-sky-950 font-medium leading-relaxed">
+              <div className="text-xs sm:text-sm text-blue-900 font-medium leading-relaxed dark:text-blue-200">
                 {renderFormattedContent(block.content)}
               </div>
             </div>
@@ -685,18 +686,18 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
           return (
             <div
               key={idx}
-              className="bg-white border-2 border-emerald-500 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 text-slate-900"
+              className="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 text-slate-900 dark:bg-slate-900 dark:border-emerald-500/30 dark:text-slate-100"
             >
-              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-100 pb-2">
-                <span className="text-xs font-black text-slate-950 uppercase tracking-wider flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-100 pb-2 dark:border-emerald-500/20">
+                <span className="text-xs font-black text-slate-950 uppercase tracking-wider flex items-center gap-2 dark:text-white">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 dark:text-emerald-400" />
                   <span>{cleanTitle(block.title) || 'MASTER PRINCIPLE & CORE RULE'}</span>
                 </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border-2 border-emerald-500 uppercase tracking-wider shadow-2xs">
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 uppercase tracking-wider shadow-2xs dark:bg-slate-900 dark:border-emerald-500/30 dark:text-emerald-300">
                   Core Rule
                 </span>
               </div>
-              <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+              <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed dark:text-slate-200">
                 {renderFormattedContent(block.content)}
               </div>
             </div>
@@ -708,18 +709,18 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
           return (
             <div
               key={idx}
-              className="bg-white border-2 border-emerald-500 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 text-slate-900"
+              className="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 text-slate-900 dark:bg-slate-900 dark:border-emerald-500/30 dark:text-slate-100"
             >
-              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-100 pb-2">
-                <span className="text-xs font-black text-slate-950 uppercase tracking-wider flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-100 pb-2 dark:border-emerald-500/20">
+                <span className="text-xs font-black text-slate-950 uppercase tracking-wider flex items-center gap-2 dark:text-white">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 dark:text-emerald-400" />
                   <span>{cleanTitle(block.title) || 'SECTION CHECKPOINT & MASTERY VALIDATION'}</span>
                 </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border-2 border-emerald-500 uppercase tracking-wider shadow-2xs">
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 uppercase tracking-wider shadow-2xs dark:bg-slate-900 dark:border-emerald-500/30 dark:text-emerald-300">
                   Mastery Checkpoint
                 </span>
               </div>
-              <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+              <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed dark:text-slate-200">
                 {renderFormattedContent(block.content)}
               </div>
             </div>
@@ -728,10 +729,10 @@ const FormattedConceptText: React.FC<{ text: string }> = ({ text }) => {
 
         // Standard Reading-identical clean white card container
         return (
-          <div key={idx} className="bg-white/95 border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs my-3 space-y-2.5">
+          <div key={idx} className="bg-white/95 border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs my-3 space-y-2.5 dark:bg-slate-900/95 dark:border-slate-800">
             {block.title && (
-              <div className="font-extrabold text-slate-950 text-xs sm:text-sm pt-1 pb-1 flex items-center gap-2 border-b border-slate-100">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>
+              <div className="font-extrabold text-slate-950 text-xs sm:text-sm pt-1 pb-1 flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 dark:text-white">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
                 <span>{cleanInlineMarkdown(cleanTitle(block.title))}</span>
               </div>
             )}
@@ -822,14 +823,27 @@ const WRITING_CHAPTERS_LIST: WritingChapterSummary[] = [
 interface SatWritingSectionExplorerProps {
   user?: { email: string; id: string } | null;
   onOpenAuth?: (message?: string) => void;
+  mode?: 'full' | 'theory-only';
+  initialChapterId?: string | null;
+  onBackToDirectory?: () => void;
+  backLabel?: string;
+  onOpenQuestionBank?: (filter?: { section?: string; domain?: string }) => void;
 }
 
-export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps> = ({ user, onOpenAuth }) => {
+export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps> = ({
+  user,
+  onOpenAuth,
+  mode = 'full',
+  initialChapterId = null,
+  onBackToDirectory,
+  backLabel,
+  onOpenQuestionBank,
+}) => {
   const scrollPosRef = useRef<number>(0);
-  const lastSelectedChapterIdRef = useRef<string | null>(null);
-  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+  const lastSelectedChapterIdRef = useRef<string | null>(initialChapterId);
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(initialChapterId);
   const [currentChapterData, setCurrentChapterData] = useState<any | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(Boolean(initialChapterId));
 
   useEffect(() => {
     if (!selectedChapterId) {
@@ -1005,6 +1019,13 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
   // Active View Tab: 'theory' or 'practice'
   const [activeTab, setActiveTab] = useState<'theory' | 'practice'>('theory');
 
+  useEffect(() => {
+    if (initialChapterId !== undefined && initialChapterId !== null) {
+      setSelectedChapterId(initialChapterId);
+      setActiveTab('theory');
+    }
+  }, [initialChapterId]);
+
   // Theory State
   const [selectedBlockIndex, setSelectedBlockIndex] = useState<number>(0);
   const [selectedConceptIndex, setSelectedConceptIndex] = useState<number>(0);
@@ -1130,6 +1151,28 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
       ...prev,
       [questionId]: optionIdx,
     }));
+
+    const matched = allQuestions.find((q) => q.id === questionId);
+    if (matched) {
+      const isCorrect = optionIdx === (matched.correctAnswer ?? 0);
+      recordQuestionAttempt({ isCorrect, points: isCorrect ? 10 : 2 });
+      if (!isCorrect) {
+        logSatMistake({
+          questionId: `wch_${selectedChapterId}_${questionId}`,
+          section: 'R&W',
+          source: 'Chapter Practice',
+          domain: 'Standard English Conventions',
+          skill: matched.skillTag || chapter?.chapterTitle || 'Writing & Grammar',
+          difficulty: 'Medium',
+          passage: matched.contextSentence,
+          questionText: matched.prompt,
+          options: matched.options || [],
+          correctIndex: matched.correctAnswer ?? 0,
+          selectedIndex: optionIdx,
+          explanation: matched.explanation?.whyCorrect || matched.explanation?.coreReasoning || '',
+        });
+      }
+    }
   };
 
   const handleResetPractice = () => {
@@ -1137,7 +1180,7 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
   };
 
   return (
-    <div id="sat-writing-section-explorer" className="space-y-6 text-slate-900 min-h-[600px] pb-12 relative overflow-x-hidden w-full">
+    <div id="sat-writing-section-explorer" className="space-y-6 text-slate-900 min-h-[600px] pb-12 relative overflow-x-hidden w-full dark:text-slate-100">
       {!selectedChapterId ? (
         <motion.div
           key="writing-list"
@@ -1147,8 +1190,8 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
           className="space-y-6"
         >
             {/* Simple Clean Header */}
-            <div className="border-b border-slate-200 pb-2.5">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
+            <div className="border-b border-slate-200 pb-2.5 dark:border-slate-800">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight dark:text-white">
                 Available Writing Chapters
               </h2>
             </div>
@@ -1169,30 +1212,30 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                     setSelectedConceptIndex(0);
                     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                   }}
-                  className="bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-400 rounded-2xl p-3.5 sm:p-5 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-3 group relative overflow-hidden shadow-xs hover:shadow-md"
+                  className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-2xl p-3.5 sm:p-5 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-3 group relative overflow-hidden shadow-xs hover:shadow-md dark:bg-slate-900 dark:hover:bg-slate-800/60 dark:border-slate-800"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-1">
-                      <span className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-800 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-800 text-[9px] sm:text-[10px] font-black uppercase tracking-wider dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200">
                         CH. {item.chapterNumber}
                       </span>
                     </div>
 
-                    <h3 className="text-xs sm:text-lg font-black text-slate-950 group-hover:text-slate-800 transition-colors tracking-tight line-clamp-2 leading-tight">
+                    <h3 className="text-xs sm:text-lg font-black text-slate-950 group-hover:text-slate-800 transition-colors tracking-tight line-clamp-2 leading-tight dark:text-white">
                       {item.chapterTitle}
                     </h3>
 
-                    <p className="text-[10px] sm:text-xs text-slate-500 leading-snug font-medium line-clamp-2">
+                    <p className="text-[10px] sm:text-xs text-slate-500 leading-snug font-medium line-clamp-2 dark:text-slate-400">
                       {item.introduction}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs font-black text-slate-800 group-hover:text-zinc-800">
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs font-black text-slate-800 group-hover:text-zinc-800 dark:border-slate-800 dark:text-slate-200">
                     <span className="flex items-center gap-1">
-                      <BookOpen className="w-3.5 h-3.5 text-slate-800" />
+                      <BookOpen className="w-3.5 h-3.5 text-slate-800 dark:text-slate-200" />
                       <span>Open Page</span>
                     </span>
-                    <div className="p-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 transition-all group-hover:bg-slate-200">
+                    <div className="p-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 transition-all group-hover:bg-slate-200 dark:bg-slate-800 dark:border-slate-800 dark:text-slate-200">
                       <ChevronRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
@@ -1218,36 +1261,43 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
             ) : (
               <>
           {/* Back Navigation Button & Info */}
-          <div className="flex items-center justify-between bg-white border border-slate-200/90 p-2 sm:p-3 rounded-xl sm:rounded-2xl shadow-xs">
+          <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-2 sm:p-3 rounded-xl sm:rounded-2xl">
             <button
-              onClick={() => setSelectedChapterId(null)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-slate-200/90 shadow-xs text-[11px] sm:text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
+              onClick={() => {
+                if (onBackToDirectory) {
+                  onBackToDirectory();
+                } else {
+                  setSelectedChapterId(null);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-400 transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Back to Writing Chapters</span>
+              <ArrowLeft className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span>{backLabel || 'Back to Writing Chapters'}</span>
             </button>
 
-            <span className="text-[10px] sm:text-xs font-extrabold text-indigo-700 bg-indigo-50 uppercase tracking-wider px-2.5 py-1 rounded-full border border-indigo-200/80 shadow-2xs">
+            <span className="text-[10px] sm:text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 uppercase tracking-wider px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-500/25 font-mono-num">
               Chapter {chapter.chapterNumber} of {WRITING_CHAPTERS_LIST.length}
             </span>
           </div>
 
           {/* CHAPTER WELCOME INTRO CARD */}
-          <div className="bg-white border border-slate-200/90 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 shadow-xs">
-            <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed font-medium">
+          <div className="bg-white border border-slate-200/90 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 shadow-xs dark:bg-slate-900 dark:border-slate-800">
+            <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed font-medium dark:text-slate-300">
               Welcome to Chapter {chapter.chapterNumber}: {chapter.chapterTitle}. {chapter.introduction}
             </p>
           </div>
 
           {/* STICKY TOP QUICK-TOGGLE BAR: THEORY vs PRACTICE */}
-          <div className="sticky top-2 z-20 bg-white/95 backdrop-blur-md border border-slate-200 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl shadow-sm">
+          {mode !== 'theory-only' && (
+          <div className="sticky top-2 z-20 bg-white/95 backdrop-blur-md border border-slate-200 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl shadow-sm dark:bg-slate-900/95 dark:border-slate-800">
             <div className="grid grid-cols-2 gap-1 w-full">
               <button
                 onClick={() => setActiveTab('theory')}
                 className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
                   activeTab === 'theory'
-                    ? 'bg-slate-900 text-white shadow-xs font-black'
-                    : 'bg-slate-100/80 hover:bg-slate-200/80 text-slate-700'
+                    ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-xs font-black'
+                    : 'bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-slate-300'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -1258,8 +1308,8 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                 onClick={() => setActiveTab('practice')}
                 className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
                   activeTab === 'practice'
-                    ? 'bg-slate-900 text-white shadow-xs font-black'
-                    : 'bg-slate-100/80 hover:bg-slate-200/80 text-slate-700'
+                    ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-xs font-black'
+                    : 'bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-slate-300'
                 }`}
               >
                 <Target className="w-3.5 h-3.5 shrink-0" />
@@ -1267,28 +1317,35 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
               </button>
             </div>
           </div>
+          )}
 
           {/* PRACTICE & MASTER THESE CONCEPTS BANNER */}
-          <div className="bg-emerald-50/80 border border-emerald-200/90 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          {(mode !== 'theory-only' || onOpenQuestionBank) && (
+          <div className="bg-blue-50/70 border border-blue-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 dark:bg-blue-500/10 dark:border-blue-500/25">
             <div className="space-y-1">
-              <div className="text-[11px] sm:text-xs font-extrabold text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="text-[11px] sm:text-xs font-extrabold text-blue-900 dark:text-blue-200 uppercase tracking-wider flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>PRACTICE & MASTER THESE CONCEPTS</span>
               </div>
-              <p className="text-[11px] sm:text-xs text-emerald-800 font-medium leading-relaxed">
-                Put your knowledge into action with {totalQuestionsCount} curated practice questions featuring step-by-step solutions, interactive diagrams, and instant feedback.
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+                Put your knowledge into action with {totalQuestionsCount} curated practice questions in the Question Bank with step-by-step explanations and instant feedback.
               </p>
             </div>
             <button
               onClick={() => {
-                setActiveTab('practice');
+                if (mode === 'theory-only' && onOpenQuestionBank) {
+                  onOpenQuestionBank({ section: 'Reading & Writing' });
+                } else {
+                  setActiveTab('practice');
+                }
               }}
-              className="w-full sm:w-auto px-3.5 py-2 rounded-lg sm:rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] sm:text-xs font-bold shrink-0 transition-all shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto px-3.5 py-2 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold shrink-0 transition-all shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
-              <span>Start Practice Questions</span>
+              <span>{mode === 'theory-only' ? 'Practice in Question Bank' : 'Start Practice Questions'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
+          )}
 
           {/* CONTENT AREA WITH LIGHTWEIGHT TOGGLE */}
           <div className="relative overflow-x-hidden w-full">
@@ -1303,39 +1360,39 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
               {chapter.theoryBlocks.map((block) => (
                 <div
                   key={block.blockNumber}
-                  className="bg-white border border-slate-200 rounded-xl sm:rounded-3xl p-3 sm:p-6 shadow-xs space-y-3 sm:space-y-4"
+                  className="bg-white border border-slate-200 rounded-xl sm:rounded-3xl p-3 sm:p-6 shadow-xs space-y-3 sm:space-y-4 dark:bg-slate-900 dark:border-slate-800"
                 >
-                    <div className="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-2">
-                      <h3 className="text-base sm:text-xl font-black text-slate-950 tracking-tight flex items-center gap-2.5">
-                        <span className="p-2 rounded-xl bg-indigo-100 text-indigo-800 shrink-0">
+                    <div className="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-2 dark:border-slate-800">
+                      <h3 className="text-base sm:text-xl font-black text-slate-950 tracking-tight flex items-center gap-2.5 dark:text-white">
+                        <span className="p-2 rounded-xl bg-blue-100 text-blue-800 shrink-0 dark:bg-blue-500/20 dark:text-blue-300">
                           <BookOpen className="w-5 h-5" />
                         </span>
                         <span>{cleanTitle(block.title)}</span>
                       </h3>
                       {block.description && (
-                        <span className="text-xs text-slate-500 font-medium">{cleanTitle(block.description)}</span>
+                        <span className="text-xs text-slate-500 font-medium dark:text-slate-400">{cleanTitle(block.description)}</span>
                       )}
                     </div>
 
                     {/* Render Concepts in this Block */}
                     <div className="space-y-4 pt-1">
                       {block.concepts.map((concept, cIdx) => (
-                        <div key={concept.id} className="p-2.5 sm:p-5 rounded-lg sm:rounded-2xl bg-slate-50/70 sm:bg-slate-50 border border-slate-200/80 space-y-2 sm:space-y-3">
-                          <h4 className="text-sm sm:text-base font-black text-slate-950 border-b border-slate-200/60 pb-2">
+                        <div key={concept.id} className="p-2.5 sm:p-5 rounded-lg sm:rounded-2xl bg-slate-50/70 sm:bg-slate-50 border border-slate-200/80 space-y-2 sm:space-y-3 dark:bg-slate-950/50 dark:border-slate-800">
+                          <h4 className="text-sm sm:text-base font-black text-slate-950 border-b border-slate-200/60 pb-2 dark:border-slate-800 dark:text-white">
                             {cleanConceptTitle(concept.title, cIdx + 1)}
                           </h4>
 
                           <FormattedConceptText text={cleanFullText(concept.fullText)} />
 
                           {concept.bulletPoints && concept.bulletPoints.length > 0 && (
-                            <div className="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80 space-y-2 my-3">
-                              <span className="text-xs font-black text-indigo-950 uppercase tracking-wider block">
+                            <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80 space-y-2 my-3 dark:bg-blue-500/10 dark:border-blue-500/25">
+                              <span className="text-xs font-black text-slate-900 uppercase tracking-wider block dark:text-slate-100">
                                 📌 Key Analysis Elements
                               </span>
-                              <ul className="space-y-1 text-xs text-indigo-900 font-medium">
+                              <ul className="space-y-1 text-xs text-blue-900 font-medium dark:text-blue-200">
                                 {concept.bulletPoints.map((bp, bpIdx) => (
                                   <li key={bpIdx} className="flex items-start gap-2">
-                                    <span className="text-indigo-600 font-bold">•</span>
+                                    <span className="text-blue-600 font-bold dark:text-blue-400">•</span>
                                     <span>{cleanInlineMarkdown(bp)}</span>
                                   </li>
                                 ))}
@@ -1344,20 +1401,20 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           )}
 
                           {concept.rules && concept.rules.length > 0 && (
-                            <div className="p-3.5 sm:p-4 rounded-2xl bg-white border-2 border-emerald-500 text-slate-900 space-y-2 shadow-2xs my-3">
-                              <div className="flex items-center justify-between border-b border-emerald-100 pb-2">
-                                <span className="text-xs font-black text-slate-950 uppercase tracking-wider flex items-center gap-2">
-                                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-emerald-200 text-slate-900 space-y-2 shadow-2xs my-3 dark:bg-slate-900 dark:border-emerald-500/30 dark:text-slate-100">
+                              <div className="flex items-center justify-between border-b border-emerald-100 pb-2 dark:border-emerald-500/20">
+                                <span className="text-xs font-black text-slate-950 uppercase tracking-wider flex items-center gap-2 dark:text-white">
+                                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 dark:text-emerald-400" />
                                   <span>Key Rules & Non-Negotiables</span>
                                 </span>
-                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border-2 border-emerald-500 uppercase tracking-wider shadow-2xs">
+                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 uppercase tracking-wider shadow-2xs dark:bg-slate-900 dark:border-emerald-500/30 dark:text-emerald-300">
                                   Core Rule
                                 </span>
                               </div>
-                              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-800 font-medium pt-1">
+                              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-800 font-medium pt-1 dark:text-slate-200">
                                 {concept.rules.map((rule, rIdx) => (
                                   <li key={rIdx} className="flex items-start gap-2">
-                                    <span className="text-emerald-600 font-bold shrink-0 mt-0.5">•</span>
+                                    <span className="text-emerald-600 font-bold shrink-0 mt-0.5 dark:text-emerald-400">•</span>
                                     <span>{cleanInlineMarkdown(rule)}</span>
                                   </li>
                                 ))}
@@ -1366,9 +1423,9 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           )}
 
                           {concept.tables && concept.tables.length > 0 && concept.tables.map((t, tIdx) => (
-                            <div key={tIdx} className="my-4 overflow-hidden rounded-xl border border-slate-300 bg-white shadow-2xs">
+                            <div key={tIdx} className="my-4 overflow-hidden rounded-xl border border-slate-300 bg-white shadow-2xs dark:bg-slate-900 dark:border-slate-700">
                               {t.title && (
-                                <div className="bg-slate-100 px-4 py-2.5 border-b border-slate-300 text-xs font-black text-slate-900 tracking-wide">
+                                <div className="bg-slate-100 px-4 py-2.5 border-b border-slate-300 text-xs font-black text-slate-900 tracking-wide dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100">
                                   📊 {t.title}
                                 </div>
                               )}
@@ -1376,20 +1433,20 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                                 <table className="w-full text-left text-xs border-collapse">
                                   {t.headers && (
                                     <thead>
-                                      <tr className="bg-slate-50 border-b border-slate-200">
+                                      <tr className="bg-slate-50 border-b border-slate-200 dark:bg-slate-950/60 dark:border-slate-800">
                                         {t.headers.map((h, hIdx) => (
-                                          <th key={hIdx} className="px-3.5 py-2.5 font-black text-slate-800 border-r border-slate-200 last:border-r-0">
+                                          <th key={hIdx} className="px-3.5 py-2.5 font-black text-slate-800 border-r border-slate-200 last:border-r-0 dark:border-slate-800 dark:text-slate-200">
                                             {h}
                                           </th>
                                         ))}
                                       </tr>
                                     </thead>
                                   )}
-                                  <tbody className="divide-y divide-slate-200 font-mono">
+                                  <tbody className="divide-y divide-slate-200 font-mono dark:divide-slate-800">
                                     {t.rows.map((row, rIdx) => (
                                       <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
                                         {row.map((cell, cIdx) => (
-                                          <td key={cIdx} className="px-3.5 py-2 text-slate-900 border-r border-slate-200 last:border-r-0 font-medium">
+                                          <td key={cIdx} className="px-3.5 py-2 text-slate-900 border-r border-slate-200 last:border-r-0 font-medium dark:border-slate-800 dark:text-slate-100">
                                             {cell}
                                           </td>
                                         ))}
@@ -1402,14 +1459,14 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           ))}
 
                           {concept.checklist && concept.checklist.length > 0 && (
-                            <div className="p-3.5 rounded-2xl bg-white border-2 border-emerald-500 space-y-2 my-3 text-slate-900 shadow-2xs">
-                              <span className="text-xs font-black text-slate-950 uppercase tracking-wider block">
+                            <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 space-y-2 my-3 text-slate-900 shadow-2xs dark:bg-slate-900 dark:border-emerald-500/30 dark:text-slate-100">
+                              <span className="text-xs font-black text-slate-950 uppercase tracking-wider block dark:text-white">
                                 ✅ Checklist & Validation Steps
                               </span>
-                              <ul className="space-y-1 text-xs sm:text-sm text-slate-800 font-medium">
+                              <ul className="space-y-1 text-xs sm:text-sm text-slate-800 font-medium dark:text-slate-200">
                                 {concept.checklist.map((item, cIdx) => (
                                   <li key={cIdx} className="flex items-start gap-2">
-                                    <span className="text-emerald-600 font-bold">•</span>
+                                    <span className="text-emerald-600 font-bold dark:text-emerald-400">•</span>
                                     <span>{item}</span>
                                   </li>
                                 ))}
@@ -1418,20 +1475,20 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           )}
 
                           {concept.traps && concept.traps.length > 0 && (
-                            <div className="bg-rose-50/90 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3">
-                              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-rose-200/80 pb-2">
-                                <span className="text-xs font-black text-rose-950 uppercase tracking-wider flex items-center gap-2">
-                                  <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
+                            <div className="bg-rose-50/90 border border-rose-200 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 dark:bg-rose-500/10 dark:border-rose-500/30">
+                              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-rose-200/80 pb-2 dark:border-rose-500/20">
+                                <span className="text-xs font-black text-rose-950 uppercase tracking-wider flex items-center gap-2 dark:text-rose-100">
+                                  <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 dark:text-rose-400" />
                                   <span>SAT TRAPS & COMMON PITFALLS</span>
                                 </span>
-                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-950 border border-rose-300 uppercase tracking-wider">
+                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-950 border border-rose-200 uppercase tracking-wider dark:bg-rose-500/20 dark:border-rose-500/30 dark:text-rose-100">
                                   High-Frequency Trap
                                 </span>
                               </div>
-                              <ul className="space-y-1.5 text-xs sm:text-sm text-rose-950 font-medium leading-relaxed">
+                              <ul className="space-y-1.5 text-xs sm:text-sm text-rose-950 font-medium leading-relaxed dark:text-rose-100">
                                 {concept.traps.map((tr, trIdx) => (
                                   <li key={trIdx} className="flex items-start gap-2">
-                                    <span className="text-rose-600 font-bold">•</span>
+                                    <span className="text-rose-600 font-bold dark:text-rose-400">•</span>
                                     <span>{cleanInlineMarkdown(tr)}</span>
                                   </li>
                                 ))}
@@ -1440,20 +1497,20 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           )}
 
                           {concept.shortcuts && concept.shortcuts.length > 0 && (
-                            <div className="bg-sky-50/90 border-2 border-sky-400 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3">
-                              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-sky-200/80 pb-2">
-                                <span className="text-xs font-black text-sky-950 uppercase tracking-wider flex items-center gap-2">
-                                  <Zap className="w-4 h-4 text-sky-700 shrink-0" />
+                            <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs my-3 dark:bg-blue-500/10 dark:border-blue-500/25">
+                              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-blue-200/80 pb-2 dark:border-blue-500/25">
+                                <span className="text-xs font-black text-blue-900 uppercase tracking-wider flex items-center gap-2 dark:text-blue-200">
+                                  <Zap className="w-4 h-4 text-blue-600 shrink-0 dark:text-blue-400" />
                                   <span>SPEED HEURISTICS & SHORTCUTS</span>
                                 </span>
-                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-sky-200 text-sky-950 border border-sky-300 uppercase tracking-wider">
-                                  Blue Box Method
+                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200 uppercase tracking-wider dark:bg-blue-500/20 dark:border-blue-500/25 dark:text-blue-200">
+                                  Fast Method
                                 </span>
                               </div>
-                              <ul className="space-y-1.5 text-xs sm:text-sm text-sky-950 font-medium leading-relaxed">
+                              <ul className="space-y-1.5 text-xs sm:text-sm text-blue-900 font-medium leading-relaxed dark:text-blue-200">
                                 {concept.shortcuts.map((sc, scIdx) => (
                                   <li key={scIdx} className="flex items-start gap-2">
-                                    <span className="text-sky-600 font-bold">•</span>
+                                    <span className="text-blue-600 font-bold dark:text-blue-400">•</span>
                                     <span>{cleanInlineMarkdown(sc)}</span>
                                   </li>
                                 ))}
@@ -1462,13 +1519,13 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           )}
 
                           {concept.examples && concept.examples.length > 0 && (
-                            <div className="space-y-4 pt-3 border-t border-slate-200">
-                              <div className="text-xs font-black uppercase tracking-wider text-indigo-950 flex items-center justify-between flex-wrap gap-2">
+                            <div className="space-y-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+                              <div className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center justify-between flex-wrap gap-2 dark:text-slate-100">
                                 <div className="flex items-center gap-1.5">
-                                  <BookOpen className="w-4 h-4 text-indigo-600" />
+                                  <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                                   <span>Worked Concept Examples & Solved Demonstrations ({concept.examples.length})</span>
                                 </div>
-                                <span className="text-[10px] font-bold text-slate-500 font-sans">
+                                <span className="text-[10px] font-bold text-slate-500 font-sans dark:text-slate-400">
                                   Fully Solved Step-by-Step with Structural Proof
                                 </span>
                               </div>
@@ -1478,21 +1535,21 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                                   return (
                                     <div
                                       key={exIdx}
-                                      className="bg-white border-2 border-indigo-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-xs"
+                                      className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-xs dark:bg-slate-900 dark:border-slate-800"
                                     >
                                       {/* Top Banner with Blue Outlining & Solved Demonstration Badge */}
-                                      <div className="flex items-center justify-between flex-wrap gap-2 border-b border-indigo-100 pb-3">
+                                      <div className="flex items-center justify-between flex-wrap gap-2 border-b border-blue-100 pb-3 dark:border-blue-500/20">
                                         <div className="flex items-center gap-2">
-                                          <span className="p-1.5 rounded-lg bg-indigo-100 text-indigo-700 shrink-0">
+                                          <span className="p-1.5 rounded-lg bg-blue-100 text-blue-700 shrink-0 dark:bg-blue-500/20 dark:text-blue-300">
                                             <Sparkles className="w-4 h-4" />
                                           </span>
-                                          <span className="text-xs sm:text-sm font-black text-indigo-950 uppercase tracking-wider">
+                                          <span className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider dark:text-slate-100">
                                             {cleanLabel}
                                           </span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                          <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
-                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                                          <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 uppercase tracking-wider flex items-center gap-1.5 shadow-2xs dark:bg-emerald-500/20 dark:border-emerald-500/30 dark:text-emerald-200">
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                                             <span>Solved Demonstration</span>
                                           </span>
                                         </div>
@@ -1501,11 +1558,11 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                                       {/* Sentence / Grammatical Context Excerpt */}
                                       {ex.sentence && (
                                         <div className="space-y-2">
-                                          <div className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                                            <FileText className="w-4 h-4 text-slate-600" />
+                                          <div className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5 dark:text-slate-200">
+                                            <FileText className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                                             <span>Sentence & Context Excerpt</span>
                                           </div>
-                                          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs sm:text-sm text-slate-900 leading-relaxed shadow-2xs">
+                                          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs sm:text-sm text-slate-900 leading-relaxed shadow-2xs dark:bg-slate-950/60 dark:border-slate-800 dark:text-slate-100">
                                             {ex.sentence}
                                           </div>
                                         </div>
@@ -1514,11 +1571,11 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                                       {/* Grammatical Status Indicator */}
                                       {ex.isCorrect !== undefined && (
                                         <div className="flex items-center gap-2 pt-0.5">
-                                          <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">Grammatical Status:</span>
+                                          <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Grammatical Status:</span>
                                           <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
                                             ex.isCorrect
-                                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                              : 'bg-rose-50 text-rose-800 border-rose-200'
+                                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300'
+                                              : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-300'
                                           }`}>
                                             {ex.isCorrect ? '✓ Correct Grammatical Structure' : '✗ Incorrect / SAT Trap Construction'}
                                           </span>
@@ -1527,13 +1584,13 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
 
                                       {/* Complete Solution Walkthrough */}
                                       {ex.explanation && (
-                                        <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3.5 text-xs text-slate-800">
+                                        <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-3.5 text-xs text-slate-800 dark:bg-blue-500/10 dark:border-blue-500/25 dark:text-slate-200">
                                           <div className="space-y-1.5">
-                                            <div className="font-extrabold text-indigo-950 flex items-center gap-2 border-b border-indigo-200/80 pb-2">
-                                              <Lightbulb className="w-4 h-4 text-indigo-700 shrink-0" />
+                                            <div className="font-extrabold text-slate-900 flex items-center gap-2 border-b border-blue-200/80 pb-2 dark:border-blue-500/25 dark:text-slate-100">
+                                              <Lightbulb className="w-4 h-4 text-blue-700 shrink-0 dark:text-blue-300" />
                                               <span className="text-xs sm:text-sm">SOLUTION WALKTHROUGH — STEP-BY-STEP GRAMMATICAL PROOF:</span>
                                             </div>
-                                            <p className="leading-relaxed text-slate-900 font-medium text-xs sm:text-sm pt-1">
+                                            <p className="leading-relaxed text-slate-900 font-medium text-xs sm:text-sm pt-1 dark:text-slate-100">
                                               {ex.explanation}
                                             </p>
                                           </div>
@@ -1553,7 +1610,7 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
               </motion.div>
             </div>
 
-            <div className={activeTab === 'practice' ? 'block' : 'hidden'}>
+            <div className={mode !== 'theory-only' && activeTab === 'practice' ? 'block' : 'hidden'}>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={activeTab === 'practice' ? { opacity: 1 } : { opacity: 0 }}
@@ -1561,30 +1618,30 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                 className="space-y-8"
               >
               {/* Top Practice Summary Bar */}
-              <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-xs space-y-3 sm:space-y-4">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-3 sm:pb-4">
+              <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-xs space-y-3 sm:space-y-4 dark:bg-slate-900 dark:border-slate-800">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-3 sm:pb-4 dark:border-slate-800">
                   <div>
-                    <h3 className="text-sm sm:text-lg font-black text-slate-950 flex items-center gap-1.5">
-                      <Target className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600" />
+                    <h3 className="text-sm sm:text-lg font-black text-slate-950 flex items-center gap-1.5 dark:text-white">
+                      <Target className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
                       <span>{totalQuestionsCount} Practice Exercises</span>
                     </h3>
-                    <p className="hidden sm:block text-xs text-slate-500 font-medium mt-1">
+                    <p className="hidden sm:block text-xs text-slate-500 font-medium mt-1 dark:text-slate-400">
                       Choose an exercise set or scroll down to work through questions sequentially with instant feedback.
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                     <div className="text-left sm:text-right">
-                      <div className="text-[11px] sm:text-xs font-black text-slate-900">
+                      <div className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-slate-100">
                         {totalAnsweredCount} / {totalQuestionsCount} Answered
                       </div>
-                      <div className="text-[10px] sm:text-[11px] font-bold text-indigo-600 font-mono">
+                      <div className="text-[10px] sm:text-[11px] font-bold text-blue-600 font-mono dark:text-blue-400">
                         Score: {totalCorrectCount}/{totalAnsweredCount} ({totalAnsweredCount > 0 ? Math.round((totalCorrectCount / totalAnsweredCount) * 100) : 0}%)
                       </div>
                     </div>
                     <button
                       onClick={handleResetPractice}
-                      className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] sm:text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                      className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] sm:text-xs font-bold transition-all cursor-pointer flex items-center gap-1 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300"
                     >
                       <RefreshCw className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       <span>Reset<span className="hidden sm:inline"> All</span></span>
@@ -1598,8 +1655,8 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                     onClick={() => setSelectedExerciseTab(0)}
                     className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer shrink-0 flex items-center gap-1 ${
                       selectedExerciseTab === 0
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700'
+                        ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-xs'
+                        : 'bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 dark:bg-slate-950/60 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
                     }`}
                   >
                     <span>All Questions</span>
@@ -1616,8 +1673,8 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                         onClick={() => setSelectedExerciseTab(ex.exerciseNumber)}
                         className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer shrink-0 flex items-center gap-1 ${
                           isSelected
-                            ? 'bg-slate-900 text-white shadow-xs'
-                            : 'bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700'
+                            ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-xs'
+                            : 'bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 dark:bg-slate-950/60 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
                         }`}
                       >
                         <span>Exercise {ex.exerciseNumber}</span>
@@ -1645,9 +1702,9 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                 return (
                   <div className="space-y-6 pt-2">
                     {/* QUESTION SELECTION NAVIGATION RIBBON */}
-                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 dark:bg-slate-950/60 dark:border-slate-800">
                       <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto py-1 scrollbar-none">
-                        <span className="text-xs font-black uppercase text-slate-500 whitespace-nowrap">Go to:</span>
+                        <span className="text-xs font-black uppercase text-slate-500 whitespace-nowrap dark:text-slate-400">Go to:</span>
                         <div className="flex gap-1.5 font-sans">
                           {activeQuestionsList.map((item, idx) => {
                             const isSelected = activeQuestionIndex === idx;
@@ -1658,10 +1715,10 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                                 onClick={() => React.startTransition(() => setActiveQuestionIndex(idx))}
                                 className={`w-8 h-8 rounded-xl border text-xs font-black transition-all cursor-pointer flex items-center justify-center shrink-0 ${
                                   isSelected
-                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs ring-2 ring-indigo-500/25'
+                                    ? 'bg-blue-600 border-blue-600 text-white shadow-xs ring-2 ring-blue-500/25'
                                     : isAnswered
-                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold'
-                                    : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
+                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300'
+                                    : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
                                 }`}
                               >
                                 {idx + 1}
@@ -1675,13 +1732,13 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                       <div className="flex items-center gap-3 w-full md:w-auto shrink-0 justify-between md:justify-end">
                         <div className="bg-slate-200 w-24 md:w-32 h-2 rounded-full overflow-hidden">
                           <div
-                            className="bg-indigo-600 h-full transition-all duration-300"
+                            className="bg-blue-600 h-full transition-all duration-300"
                             style={{
                               width: `${(groupAnswered / activeQuestionsList.length) * 100}%`,
                             }}
                           />
                         </div>
-                        <span className="text-xs font-bold text-slate-600 whitespace-nowrap">
+                        <span className="text-xs font-bold text-slate-600 whitespace-nowrap dark:text-slate-400">
                           {groupAnswered}/{activeQuestionsList.length} Solved
                         </span>
                       </div>
@@ -1690,16 +1747,16 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                     {/* SINGLE ACTIVE QUESTION CARD */}
                     <div
                       ref={questionCardRef}
-                      className={`bg-white border-2 rounded-xl sm:rounded-3xl p-4 sm:p-8 space-y-4 sm:space-y-6 transition-all shadow-xs ${
+                      className={`bg-white border-2 rounded-xl sm:rounded-3xl p-4 sm:p-8 space-y-4 sm:space-y-6 transition-all shadow-xs dark:bg-slate-900 ${
                         isSubmitted
                           ? isCorrect
-                            ? 'border-emerald-400 bg-emerald-50/10'
+                            ? 'border-emerald-200 bg-emerald-50/10 dark:border-emerald-500/30'
                             : 'border-rose-400 bg-rose-50/10'
-                          : 'border-slate-200 hover:border-slate-300'
+                          : 'border-slate-200 hover:border-slate-300 dark:border-slate-800'
                       }`}
                     >
                       {/* Question Top Header */}
-                      <div className="flex flex-wrap items-center justify-between pb-4 border-b border-slate-100 text-xs gap-2">
+                      <div className="flex flex-wrap items-center justify-between pb-4 border-b border-slate-100 text-xs gap-2 dark:border-slate-800">
                         <div className="flex items-center gap-2">
                           <span className="w-7 h-7 rounded-xl bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0">
                             {q.globalQuestionNumber}
@@ -1707,7 +1764,7 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           <span className="px-3 py-1 rounded-full font-black bg-slate-900 text-white uppercase text-[10px]">
                             {q.difficulty}
                           </span>
-                          <span className="px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-700 text-[10px]">
+                          <span className="px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-700 text-[10px] dark:bg-slate-800 dark:text-slate-300">
                             Tag: {q.skillTag}
                           </span>
                         </div>
@@ -1715,13 +1772,13 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                         <div>
                           {isSubmitted ? (
                             isCorrect ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs border border-emerald-300">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs border border-emerald-300 dark:bg-emerald-500/20 dark:border-emerald-500/30 dark:text-emerald-200">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                 Correct Answer
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-900 font-extrabold text-xs border border-rose-300">
-                                <XCircle className="w-4 h-4 text-rose-600" />
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-900 font-extrabold text-xs border border-rose-200 dark:bg-rose-500/20 dark:border-rose-500/30 dark:text-rose-200">
+                                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                                 Incorrect
                               </span>
                             )
@@ -1735,19 +1792,19 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
 
                       {/* Data Figure Table (if present) */}
                       {q.dataFigure && (
-                        <div className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-slate-300 shadow-2xs space-y-3">
-                          <div className="border-b border-slate-200 pb-2">
-                            <div className="font-black text-slate-950 text-xs sm:text-sm uppercase tracking-wider">
+                        <div className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-slate-300 shadow-2xs space-y-3 dark:bg-slate-900 dark:border-slate-700">
+                          <div className="border-b border-slate-200 pb-2 dark:border-slate-800">
+                            <div className="font-black text-slate-950 text-xs sm:text-sm uppercase tracking-wider dark:text-white">
                               {q.dataFigure.title}
                             </div>
                             {q.dataFigure.subtitle && (
-                              <div className="text-[11px] text-slate-500 font-medium">{q.dataFigure.subtitle}</div>
+                              <div className="text-[11px] text-slate-500 font-medium dark:text-slate-400">{q.dataFigure.subtitle}</div>
                             )}
                           </div>
-                          <div className="overflow-x-auto rounded-xl border border-slate-200">
+                          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                             <table className="w-full text-left text-xs border-collapse">
                               <thead>
-                                <tr className="bg-slate-900 text-white font-extrabold">
+                                <tr className="bg-slate-900 dark:bg-slate-800 text-white font-extrabold">
                                   {q.dataFigure.headers.map((hdr, hIdx) => (
                                     <th key={hIdx} className="py-2 px-3 border-r border-slate-700 last:border-r-0">
                                       {hdr}
@@ -1755,11 +1812,11 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                                   ))}
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-200 font-mono">
+                              <tbody className="divide-y divide-slate-200 font-mono dark:divide-slate-800">
                                 {q.dataFigure.rows.map((r, rIdx) => (
                                   <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
                                     {r.map((cell, cIdx) => (
-                                      <td key={cIdx} className="py-2 px-3 border-r border-slate-200 last:border-r-0 text-slate-900 font-medium">
+                                      <td key={cIdx} className="py-2 px-3 border-r border-slate-200 last:border-r-0 text-slate-900 font-medium dark:border-slate-800 dark:text-slate-100">
                                         {cell}
                                       </td>
                                     ))}
@@ -1769,13 +1826,13 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                             </table>
                           </div>
                           {q.dataFigure.note && (
-                            <div className="text-[10px] text-slate-500 italic pt-1">{q.dataFigure.note}</div>
+                            <div className="text-[10px] text-slate-500 italic pt-1 dark:text-slate-400">{q.dataFigure.note}</div>
                           )}
                         </div>
                       )}
 
                       {/* Question Prompt */}
-                      <div className="space-y-3 font-sans text-base sm:text-lg font-extrabold text-slate-950 leading-relaxed">
+                      <div className="space-y-3 font-sans text-base sm:text-lg font-extrabold text-slate-950 leading-relaxed dark:text-white">
                         {renderFormattedContent(q.prompt)}
                       </div>
 
@@ -1783,7 +1840,7 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {q.options.map((optionText, optIdx) => {
                           const isThisSelected = selectedOption === optIdx;
-                          let btnStyle = 'bg-white border-slate-200 text-slate-900 hover:bg-indigo-50/80 hover:border-indigo-400 shadow-2xs';
+                          let btnStyle = 'bg-white border-slate-200 text-slate-900 hover:bg-blue-50/80 hover:border-blue-400 shadow-2xs dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100';
 
                           if (isSubmitted) {
                             if (optIdx === q.correctAnswer) {
@@ -1791,7 +1848,7 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                             } else if (isThisSelected) {
                               btnStyle = 'bg-rose-500 border-rose-600 text-white font-bold shadow-xs';
                             } else {
-                              btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+                              btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 dark:bg-slate-950/60 dark:border-slate-800';
                             }
                           }
 
@@ -1806,8 +1863,8 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                                   isSubmitted
                                     ? optIdx === q.correctAnswer || isThisSelected
                                       ? 'bg-white/20 text-white'
-                                      : 'bg-slate-100 text-slate-600'
-                                    : 'bg-slate-100 text-slate-800 border border-slate-300'
+                                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                                    : 'bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200'
                                 }`}>
                                   {String.fromCharCode(65 + optIdx)}
                                 </span>
@@ -1826,13 +1883,13 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
 
                       {/* Comprehensive Solution Banner */}
                       {isSubmitted && (
-                        <div className="p-5 sm:p-6 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-4 text-xs sm:text-sm text-slate-800 font-sans">
-                          <div className="font-extrabold text-indigo-950 flex items-center justify-between border-b border-indigo-200 pb-2 flex-wrap gap-2">
+                        <div className="p-5 sm:p-6 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-4 text-xs sm:text-sm text-slate-800 font-sans dark:bg-blue-500/10 dark:border-blue-500/25 dark:text-slate-200">
+                          <div className="font-extrabold text-slate-900 flex items-center justify-between border-b border-blue-200 pb-2 flex-wrap gap-2 dark:border-blue-500/25 dark:text-slate-100">
                             <div className="flex items-center gap-2">
-                              <HelpCircle className="w-5 h-5 text-indigo-600" />
+                              <HelpCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                               <span className="text-sm font-black">Comprehensive Solution & Diagnostics</span>
                             </div>
-                            <span className="px-2.5 py-0.5 rounded-full bg-indigo-200/80 text-indigo-900 text-[10px] font-black uppercase tracking-wider">
+                            <span className="px-2.5 py-0.5 rounded-full bg-blue-200/80 text-blue-900 text-[10px] font-black uppercase tracking-wider dark:text-blue-200">
                               UWorld-Tier In-Depth Analysis
                             </span>
                           </div>
@@ -1852,28 +1909,28 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
 
                           {/* Core Reasoning */}
                           <div className="space-y-1">
-                            <span className="font-black text-indigo-900 uppercase text-[10px] tracking-wider block">Core Reasoning & Rule</span>
+                            <span className="font-black text-blue-900 uppercase text-[10px] tracking-wider block dark:text-blue-200">Core Reasoning & Rule</span>
                             <p className="leading-relaxed">{q.explanation.coreReasoning}</p>
                           </div>
 
                           {/* Before & After Analysis */}
                           {q.explanation.beforeAndAfterAnalysis && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-white border border-indigo-100">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-white border border-blue-100 dark:bg-slate-900 dark:border-blue-500/20">
                               <div>
-                                <span className="font-bold text-slate-500 text-[10px] block">BEFORE THE BLANK:</span>
-                                <p className="font-semibold text-slate-900">{q.explanation.beforeAndAfterAnalysis.before}</p>
+                                <span className="font-bold text-slate-500 text-[10px] block dark:text-slate-400">BEFORE THE BLANK:</span>
+                                <p className="font-semibold text-slate-900 dark:text-slate-100">{q.explanation.beforeAndAfterAnalysis.before}</p>
                               </div>
                               <div>
-                                <span className="font-bold text-slate-500 text-[10px] block">AFTER THE BLANK:</span>
-                                <p className="font-semibold text-slate-900">{q.explanation.beforeAndAfterAnalysis.after}</p>
+                                <span className="font-bold text-slate-500 text-[10px] block dark:text-slate-400">AFTER THE BLANK:</span>
+                                <p className="font-semibold text-slate-900 dark:text-slate-100">{q.explanation.beforeAndAfterAnalysis.after}</p>
                               </div>
                             </div>
                           )}
 
                           {/* Why Correct Option is Selected */}
-                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
-                            <span className="font-black text-emerald-900 uppercase text-[10px] tracking-wider block">Why Option {String.fromCharCode(65 + q.correctAnswer)} is Correct</span>
-                            <p className="text-xs text-emerald-900 font-medium leading-relaxed">
+                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-200">
+                            <span className="font-black text-emerald-900 uppercase text-[10px] tracking-wider block dark:text-emerald-200">Why Option {String.fromCharCode(65 + q.correctAnswer)} is Correct</span>
+                            <p className="text-xs text-emerald-900 font-medium leading-relaxed dark:text-emerald-200">
                               {q.explanation.whyCorrect}
                             </p>
                           </div>
@@ -1881,19 +1938,19 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           {/* Why Distractors are Eliminated */}
                           {q.explanation.distractorAnalysis && q.explanation.distractorAnalysis.length > 0 && (
                             <div className="space-y-2 pt-1">
-                              <span className="font-black text-slate-900 uppercase text-[10px] tracking-wider block">
+                              <span className="font-black text-slate-900 uppercase text-[10px] tracking-wider block dark:text-slate-100">
                                 Distractor Elimination Breakdown
                               </span>
                               <div className="space-y-1.5">
                                 {q.explanation.distractorAnalysis.map((dist, dIdx) => (
                                   <div
                                     key={dIdx}
-                                    className="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs"
+                                    className="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs dark:bg-slate-900 dark:border-slate-800"
                                   >
-                                    <span className="font-black text-rose-700 min-w-[28px] bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 text-center">
+                                    <span className="font-black text-rose-700 min-w-[28px] bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 text-center dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-400">
                                       [{dist.optionLabel}]
                                     </span>
-                                    <span className="text-slate-700 leading-relaxed">{dist.whyWrong}</span>
+                                    <span className="text-slate-700 leading-relaxed dark:text-slate-300">{dist.whyWrong}</span>
                                   </div>
                                 ))}
                               </div>
@@ -1902,12 +1959,12 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
 
                           {/* Trap to Avoid */}
                           {q.explanation.trapToAvoid && (
-                            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1">
-                              <div className="flex items-center gap-1.5 font-black text-rose-900 uppercase text-[10px] tracking-wider">
-                                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-100">
+                              <div className="flex items-center gap-1.5 font-black text-rose-900 uppercase text-[10px] tracking-wider dark:text-rose-200">
+                                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 dark:text-rose-400" />
                                 <span>Common Distractor Trap to Avoid</span>
                               </div>
-                              <p className="text-xs text-rose-900 font-medium leading-relaxed">
+                              <p className="text-xs text-rose-900 font-medium leading-relaxed dark:text-rose-200">
                                 {q.explanation.trapToAvoid}
                               </p>
                             </div>
@@ -1915,7 +1972,7 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
 
                           {/* Elimination Shortcut */}
                           {q.explanation.eliminationShortcut && (
-                            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 font-semibold text-xs flex items-center gap-2">
+                            <div className="p-3 rounded-xl bg-blue-50 border border-slate-200 text-slate-900 font-semibold text-xs flex items-center gap-2 dark:bg-blue-500/10 dark:border-slate-800 dark:text-slate-100">
                               <span className="font-black uppercase text-[10px] text-amber-900">⚡ Fast Elimination Shortcut:</span>
                               <span>{q.explanation.eliminationShortcut}</span>
                             </div>
@@ -1924,14 +1981,14 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                       )}
 
                       {/* PREVIOUS / NEXT STEP NAVIGATION BUTTONS */}
-                      <div className="flex items-center justify-between pt-4 border-t border-slate-100 font-sans">
+                      <div className="flex items-center justify-between pt-4 border-t border-slate-100 font-sans dark:border-slate-800">
                         <button
                           disabled={activeQuestionIndex === 0}
                           onClick={() => React.startTransition(() => setActiveQuestionIndex((prev) => Math.max(0, prev - 1)))}
                           className={`px-4 py-2.5 rounded-xl border text-xs font-black transition-all inline-flex items-center gap-1.5 ${
                             activeQuestionIndex === 0
-                              ? 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'
-                              : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer'
+                              ? 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed dark:bg-slate-950/60 dark:border-slate-800'
+                              : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer dark:bg-slate-900 dark:hover:bg-slate-800/60 dark:border-slate-800 dark:text-slate-300'
                           }`}
                         >
                           <ArrowLeft className="w-4 h-4" />
@@ -1947,8 +2004,8 @@ export const SatWritingSectionExplorer: React.FC<SatWritingSectionExplorerProps>
                           onClick={() => React.startTransition(() => setActiveQuestionIndex((prev) => Math.min(activeQuestionsList.length - 1, prev + 1)))}
                           className={`px-4 py-2.5 rounded-xl border text-xs font-black transition-all inline-flex items-center gap-1.5 ${
                             activeQuestionIndex === activeQuestionsList.length - 1
-                              ? 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'
-                              : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer'
+                              ? 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed dark:bg-slate-950/60 dark:border-slate-800'
+                              : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer dark:bg-slate-900 dark:hover:bg-slate-800/60 dark:border-slate-800 dark:text-slate-300'
                           }`}
                         >
                           <span>Next</span>

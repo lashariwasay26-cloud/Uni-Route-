@@ -415,7 +415,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
   const showLoaderOverlay = isSyncing && (universities.length === 0);
 
   return (
-    <div className="relative overflow-x-hidden w-full min-h-[500px]">
+    <div className="relative overflow-x-clip w-full min-h-[500px]">
       <AnimatePresence>
         {showLoaderOverlay && (
           <motion.div
@@ -424,7 +424,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute inset-0 z-30 bg-slate-50 flex flex-col items-center justify-center min-h-[500px] rounded-2xl"
+            className="absolute inset-0 z-30 bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center min-h-[500px] rounded-2xl"
           >
             <InteractivePageLoader
               title={isPakistani ? "Loading Pakistani Universities Directory" : "Loading International University Scholarships"}
@@ -435,33 +435,33 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
       </AnimatePresence>
 
       <div className={showLoaderOverlay ? "opacity-0 pointer-events-none" : "opacity-100 transition-opacity duration-200"}>
-        <AnimatePresence initial={false}>
+        <AnimatePresence mode="wait" initial={false}>
           {!activeModalUni ? (
             <motion.div
               key="uni-list"
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -32 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, x: 20, transition: { duration: 0.14, ease: 'easeIn' } }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               className="py-4 sm:py-8 max-w-5xl mx-auto px-1 sm:px-4"
             >
       
       {/* Header & Back Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 sm:mb-8 sm:pb-6 border-b border-slate-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 sm:mb-8 sm:pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2 mb-3">
             <button
               onClick={onBackToTracks}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg sm:px-3.5 sm:py-1.5 sm:rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg sm:px-3.5 sm:py-1.5 sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer"
             >
-              {title.includes("Pakistani") ? '← Back to Homepage' : '← Back to Track Options'}
+              ← Back to Homepage
             </button>
           </div>
 
-          <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-tight flex items-center gap-3">
+          <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight flex items-center gap-3">
             <span>{title}</span>
           </h1>
-          <p className="text-slate-600 text-[11px] sm:text-xs lg:text-sm mt-0.5 sm:mt-1">
+          <p className="text-slate-600 dark:text-slate-400 text-[11px] sm:text-xs lg:text-sm mt-0.5 sm:mt-1">
             {description}
           </p>
         </div>
@@ -471,18 +471,18 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             onClick={() => setShowSavedModal(true)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:px-4 sm:py-2 sm:rounded-xl border text-[11px] sm:text-xs font-bold transition-all cursor-pointer shadow-xs ${
               bookmarkedIds.size > 0
-                ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 hover:border-amber-400'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
-            <Bookmark className={`w-3.5 h-3.5 ${bookmarkedIds.size > 0 ? 'fill-amber-500 text-amber-500' : 'text-slate-400'}`} />
+            <Bookmark className={`w-3.5 h-3.5 ${bookmarkedIds.size > 0 ? 'fill-blue-600 dark:fill-blue-400 text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
             <span>Saved Shortlist ({bookmarkedIds.size})</span>
           </button>
 
           {isAnyFilterActive && (
             <button
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:px-4 sm:py-2 sm:rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80 hover:bg-rose-100 text-[11px] sm:text-xs font-bold transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:px-4 sm:py-2 sm:rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-[11px] sm:text-xs font-bold transition-all cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset All Filters</span>
@@ -492,7 +492,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
       </div>
 
       {/* SEARCH AND FILTERS BAR */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.04)] mb-4 sm:mb-8 space-y-3 sm:space-y-5">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-[0_8px_30px_rgba(0,0,0,0.04)] mb-4 sm:mb-8 space-y-3 sm:space-y-5">
         
         {/* Search Input Box */}
         <div className="relative">
@@ -502,12 +502,12 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by university name, country, or program..."
-            className="w-full pl-9 sm:pl-12 pr-8 py-2 sm:py-3 rounded-lg sm:rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+            className="w-full pl-9 sm:pl-12 pr-8 py-2 sm:py-3 rounded-lg sm:rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-200 text-slate-500 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -515,15 +515,15 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
         </div>
 
         {/* Filter Controls Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           
           {/* Filter 1: Full Ride Toggle */}
           <button
             onClick={() => setFullRideOnly(!fullRideOnly)}
             className={`flex items-center justify-between px-2.5 py-2 rounded-lg sm:px-3.5 sm:py-2.5 sm:rounded-xl border text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
               fullRideOnly
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <span className="flex items-center gap-1 sm:gap-1.5 truncate">
@@ -538,7 +538,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             <select
               value={selectedAidType}
               onChange={(e) => setSelectedAidType(e.target.value)}
-              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               <option value="all">Aid Type: All</option>
               <option value="need-blind">Need-Blind</option>
@@ -552,7 +552,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             <select
               value={selectedSat}
               onChange={(e) => setSelectedSat(e.target.value)}
-              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               <option value="all">SAT: All</option>
               <option value="optional">Test Optional</option>
@@ -566,7 +566,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             <select
               value={selectedIelts}
               onChange={(e) => setSelectedIelts(e.target.value)}
-              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               <option value="all">IELTS: All</option>
               <option value="6.5">IELTS 6.5 Max</option>
@@ -580,7 +580,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             <select
               value={selectedTuition}
               onChange={(e) => setSelectedTuition(e.target.value)}
-              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               <option value="all">Tuition: All</option>
               <option value="low">Low (&lt; $5k/yr)</option>
@@ -594,7 +594,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             <select
               value={selectedDegree}
               onChange={(e) => setSelectedDegree(e.target.value)}
-              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-2 py-2 rounded-lg sm:px-3 sm:py-2.5 sm:rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               <option value="all">Degree: All</option>
               <option value="undergraduate">Undergraduate</option>
@@ -608,15 +608,15 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
 
       {/* UNIVERSITIES LIST GRID */}
       {filteredUniversities.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-3xl border border-slate-200/80 p-8">
-          <GraduationCap className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-slate-900">No Universities Found</h3>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8">
+          <GraduationCap className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">No Universities Found</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
             Try resetting or loosening your search filters to view available university tracks.
           </p>
           <button
             onClick={resetAllFilters}
-            className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition-colors cursor-pointer"
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
@@ -633,7 +633,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                   key={uni.id}
                   id={`uni-card-${uni.id}`}
                   onClick={() => handleSelectUniversity(uni)}
-                  className="bg-white rounded-2xl sm:rounded-[28px] p-4 sm:p-7 border border-slate-200/90 shadow-2xs hover:shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative group cursor-pointer"
+                  className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[28px] p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xs hover:shadow-xl hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative group cursor-pointer"
                 >
                   {/* Top Row: Logo, Name & Location */}
                   <div>
@@ -651,18 +651,18 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
 
                         <div>
                           <div className="flex items-center gap-2">
-                            <h2 className="text-base sm:text-xl font-extrabold text-slate-950 tracking-tight leading-snug">
+                            <h2 className="text-base sm:text-xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-snug">
                               {uni.universityName}
                             </h2>
                             <span className="text-base" title={uni.country}>
                               {uni.flag}
                             </span>
                           </div>
-                          <p className="text-[11px] sm:text-xs font-medium text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
                             <Globe className="w-3.5 h-3.5 text-slate-400" />
                             <span>{uni.location}</span>
                             {uni.foundingYear && (
-                              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">
+                              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md">
                                 Estd. {uni.foundingYear}
                               </span>
                             )}
@@ -675,31 +675,31 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                         onClick={(e) => toggleBookmark(uni, e)}
                         className={`p-1.5 sm:p-2 rounded-lg sm:rounded-xl border transition-all cursor-pointer ${
                           isBookmarked
-                            ? 'bg-amber-50 border-amber-300 text-amber-600'
-                            : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                            ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
                         }`}
                         title={isBookmarked ? 'Remove Bookmark' : 'Bookmark University'}
                       >
-                        <Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        <Bookmark className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isBookmarked ? 'fill-current' : ''}`} />
                       </button>
                     </div>
 
                     {/* Primary Key Metrics Row */}
-                    <div className="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] sm:text-xs">
+                    <div className="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 text-[11px] sm:text-xs">
                       <div>
-                        <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                        <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
                           Acceptance Rate
                         </span>
-                        <span className="font-extrabold text-slate-900 text-xs sm:text-sm">
+                        <span className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
                           {uni.acceptanceRate}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                        <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
                           Annual Tuition Fee
                         </span>
-                        <span className="font-extrabold text-slate-900 text-xs sm:text-sm truncate block" title={uni.tuitionFee}>
+                        <span className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate block" title={uni.tuitionFee}>
                           {uni.tuitionFee}
                         </span>
                       </div>
@@ -709,19 +709,19 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                     <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 mb-3 sm:mb-4">
                       {/* Full Ride Badge */}
                       {uni.hasFullRide ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px] sm:text-[11px] border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600 shrink-0" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-extrabold text-[10px] sm:text-[11px] border border-emerald-200 dark:border-emerald-800">
+                          <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           Full Ride
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-50 text-amber-800 font-bold text-[10px] sm:text-[11px] border border-amber-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold text-[10px] sm:text-[11px] border border-amber-200 dark:border-amber-800">
                           Partial Aid
                         </span>
                       )}
 
                       {/* Financial Aid Type */}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[10px] sm:text-[11px] border border-indigo-100">
-                        <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-indigo-500 shrink-0" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-[10px] sm:text-[11px] border border-blue-100 dark:border-blue-900/60">
+                        <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-600 dark:text-blue-400 shrink-0" />
                         {uni.financialAidType}
                       </span>
 
@@ -729,7 +729,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                       {(uni.degreesOffered || []).map((deg) => (
                         <span
                           key={deg}
-                          className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px] sm:text-[11px]"
+                          className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px] sm:text-[11px]"
                         >
                           {deg}
                         </span>
@@ -737,11 +737,11 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                     </div>
 
                     {/* Requirements Quick Summary */}
-                    <div className="text-[11px] sm:text-xs text-slate-600 space-y-0.5 sm:space-y-1 mb-3 sm:mb-4">
-                      <div className="py-1 border-b border-slate-100">
+                    <div className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 space-y-0.5 sm:space-y-1 mb-3 sm:mb-4">
+                      <div className="py-1 border-b border-slate-100 dark:border-slate-800">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-slate-400 text-[10px] sm:text-[11px]">SAT Requirement:</span>
-                          <span className="font-black text-black text-[11px] sm:text-xs text-right">
+                          <span className="text-slate-400 dark:text-slate-500 text-[10px] sm:text-[11px]">SAT Requirement:</span>
+                          <span className="font-black text-slate-950 dark:text-white text-[11px] sm:text-xs text-right">
                             {(() => {
                               const satSummary = getSatSummary(uni);
                               return satSummary.headline;
@@ -752,7 +752,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                           const satSummary = getSatSummary(uni);
                           if (satSummary.details && satSummary.details !== satSummary.headline) {
                             return (
-                              <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-snug font-normal line-clamp-2">
+                              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug font-normal line-clamp-2">
                                 {satSummary.details}
                               </p>
                             );
@@ -760,25 +760,25 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                           return null;
                         })()}
                       </div>
-                      <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                        <span className="text-slate-400 text-[10px] sm:text-[11px]">IELTS Requirement:</span>
-                        <span className="font-bold text-slate-800 text-[11px] sm:text-xs">{uni.minIelts}</span>
+                      <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800">
+                        <span className="text-slate-400 dark:text-slate-500 text-[10px] sm:text-[11px]">IELTS Requirement:</span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs">{uni.minIelts}</span>
                       </div>
                       <div className="flex items-center justify-between py-1">
-                        <span className="text-slate-400 text-[10px] sm:text-[11px]">Min Academic GPA:</span>
-                        <span className="font-bold text-slate-800 text-[11px] sm:text-xs">{uni.minGpa}</span>
+                        <span className="text-slate-400 dark:text-slate-500 text-[10px] sm:text-[11px]">Min Academic GPA:</span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs">{uni.minGpa}</span>
                       </div>
                     </div>
 
                     {/* Scholarship Description Snippet */}
-                    <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed line-clamp-2 mb-3.5 sm:mb-5">
+                    <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2 mb-3.5 sm:mb-5">
                       {uni.description}
                     </p>
                   </div>
 
                   {/* Card Action Footer */}
-                  <div className="pt-3 sm:pt-4 border-t border-slate-100 flex flex-row items-center justify-between gap-2.5">
-                    <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-slate-100 px-2 sm:px-2.5 py-1 rounded-md sm:rounded-lg">
+                  <div className="pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-row items-center justify-between gap-2.5">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 sm:px-2.5 py-1 rounded-md sm:rounded-lg">
                       Deadline: {(uni.deadline || 'Varies').split('/')[0]}
                     </span>
 
@@ -787,7 +787,7 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
                         e.stopPropagation();
                         handleSelectUniversity(uni);
                       }}
-                      className="inline-flex items-center justify-center gap-1 h-9 sm:h-10 px-3 sm:px-4 rounded-lg sm:rounded-xl bg-slate-950 text-white group-hover:bg-slate-800 text-[11px] sm:text-xs font-bold transition-all cursor-pointer shadow-sm"
+                      className="inline-flex items-center justify-center gap-1 h-9 sm:h-10 px-3 sm:px-4 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold transition-all cursor-pointer shadow-sm"
                     >
                       <span>Details</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -802,10 +802,10 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
             <div className="text-center pt-8">
               <button
                 onClick={() => setVisibleCount((prev) => prev + 16)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 hover:border-indigo-600 hover:bg-indigo-50/40 text-slate-800 hover:text-indigo-700 text-xs font-bold transition-all shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-600 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/40 text-slate-800 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-300 text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
                 <span>Show More ({filteredUniversities.length - visibleCount} remaining)</span>
-                <ChevronDown className="w-4 h-4 text-indigo-600" />
+                <ChevronDown className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </button>
             </div>
           )}
@@ -815,10 +815,10 @@ export const UniversityListView: React.FC<UniversityListViewProps> = ({
     ) : (
           <motion.div
             key={`uni-profile-${activeModalUni.id}`}
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, x: -32 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 50 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, x: 20, transition: { duration: 0.14, ease: 'easeIn' } }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
             <UniversityProfile
               university={activeModalUni!}

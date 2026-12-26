@@ -7,6 +7,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = 3000;
 
 app.use(express.json());
@@ -64,6 +65,203 @@ async function callWithModelFallback<T>(
 // Health Check API
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", appName: "Uni Route" });
+});
+
+// Ephemeral, single-use OAuth handoff relay so popup Google sign-in works
+// even when Chrome COOP severs window.opener or partitions iframe storage.
+interface OAuthHandoffEntry {
+  access_token?: string;
+  refresh_token?: string;
+  error?: string;
+  expiresAt: number;
+}
+const globalForOAuth = globalThis as typeof globalThis & {
+  __unirouteOAuthHandoffStore?: Map<string, OAuthHandoffEntry>;
+};
+const oauthHandoffStore =
+  globalForOAuth.__unirouteOAuthHandoffStore ||
+  (globalForOAuth.__unirouteOAuthHandoffStore = new Map<string, OAuthHandoffEntry>());
+const NONCE_PATTERN = /^[a-zA-Z0-9_-]{16,128}$/;
+
+function pruneExpiredHandoffs() {
+  const now = Date.now();
+  for (const [k, v] of oauthHandoffStore.entries()) {
+    if (v.expiresAt <= now) {
+      oauthHandoffStore.delete(k);
+    }
+  }
+}
+
+app.post("/api/auth-handoff", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  pruneExpiredHandoffs();
+  const { nonce, access_token, refresh_token, error } = req.body || {};
+  const hasTokens =
+    typeof access_token === "string" &&
+    access_token.length > 0 &&
+    typeof refresh_token === "string" &&
+    refresh_token.length > 0;
+  const hasError = typeof error === "string" && error.length > 0;
+
+  if (typeof nonce !== "string" || !NONCE_PATTERN.test(nonce) || (!hasTokens && !hasError)) {
+    return res.status(400).json({ error: "Invalid handoff payload" });
+  }
+  if (oauthHandoffStore.size > 500) {
+    const oldestKey = oauthHandoffStore.keys().next().value;
+    if (oldestKey) oauthHandoffStore.delete(oldestKey);
+  }
+  oauthHandoffStore.set(nonce, {
+    access_token: hasTokens ? access_token : undefined,
+    refresh_token: hasTokens ? refresh_token : undefined,
+    error: hasError ? error.slice(0, 300) : undefined,
+    expiresAt: Date.now() + 3 * 60 * 1000,
+  });
+  return res.json({ ok: true });
+});
+
+app.get("/api/auth-handoff/:nonce", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  pruneExpiredHandoffs();
+  const { nonce } = req.params;
+  if (typeof nonce !== "string" || !NONCE_PATTERN.test(nonce)) {
+    return res.status(400).json({ ready: false });
+  }
+  const entry = oauthHandoffStore.get(nonce);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    oauthHandoffStore.delete(nonce);
+    return res.json({ ready: false });
+  }
+  // Single-use: consume immediately
+  oauthHandoffStore.delete(nonce);
+  if (entry.error) {
+    return res.json({ ready: true, error: entry.error });
+  }
+  return res.json({
+    ready: true,
+    access_token: entry.access_token,
+    refresh_token: entry.refresh_token,
+  });
+});
+
+// Minimal zero-React OAuth callback page so popup sign-in finishes instantly
+// without booting the full SPA or losing URL hash tokens.
+const OAUTH_CALLBACK_HTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signing in to Uni Route...</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f6f8fc; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; padding: 24px; box-sizing: border-box; }
+    .card { max-width: 360px; width: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 24px; text-align: center; box-shadow: 0 10px 25px rgba(15,23,42,0.06); }
+    .badge { width: 44px; height: 44px; border-radius: 12px; background: #3b82f6; color: #fff; font-weight: 900; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    h1 { font-size: 18px; margin: 0 0 8px; }
+    p { font-size: 13px; color: #475569; margin: 0 0 16px; line-height: 1.5; }
+    .btn { display: inline-block; background: #3b82f6; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">U</div>
+    <h1 id="title">Completing sign-in...</h1>
+    <p id="message">Connecting your Google account back to Uni Route.</p>
+    <button id="closeBtn" class="btn" type="button" style="display:none;">Close this tab</button>
+  </div>
+  <script>
+    (async function () {
+      var titleEl = document.getElementById('title');
+      var msgEl = document.getElementById('message');
+      var btnEl = document.getElementById('closeBtn');
+      btnEl.addEventListener('click', function () {
+        try { window.close(); } catch (e) {}
+        window.location.href = '/';
+      });
+
+      var search = new URLSearchParams(window.location.search || '');
+      var hashStr = (window.location.hash || '').replace(/^#/, '');
+      var hash = new URLSearchParams(hashStr);
+      var nonce = search.get('oauth_nonce') || '';
+      var accessToken = hash.get('access_token') || search.get('access_token') || '';
+      var refreshToken = hash.get('refresh_token') || search.get('refresh_token') || '';
+      var err = hash.get('error_description') || hash.get('error') || search.get('error_description') || search.get('error') || '';
+
+      function showDone(t, m) {
+        titleEl.textContent = t;
+        msgEl.textContent = m;
+        btnEl.style.display = 'inline-block';
+      }
+
+      if (err) {
+        if (nonce) {
+          try {
+            await fetch('/api/auth-handoff', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nonce: nonce, error: err })
+            });
+          } catch (e) {}
+        }
+        try {
+          if (window.opener) {
+            window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', error: err }, window.location.origin);
+          }
+        } catch (e) {}
+        showDone('Google sign-in failed', err);
+        return;
+      }
+
+      if (accessToken && refreshToken) {
+        var relayOk = false;
+        if (nonce) {
+          try {
+            var r = await fetch('/api/auth-handoff', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nonce: nonce, access_token: accessToken, refresh_token: refreshToken })
+            });
+            relayOk = r.ok;
+          } catch (e) {}
+        }
+        try {
+          if (window.opener) {
+            window.opener.postMessage({
+              type: 'OAUTH_AUTH_SUCCESS',
+              access_token: accessToken,
+              refresh_token: refreshToken
+            }, window.location.origin);
+          }
+        } catch (e) {}
+        showDone('Signed in to Uni Route', relayOk
+          ? 'Your Google account is connected! You can return to the Uni Route tab now.'
+          : 'You can close this tab and return to Uni Route.');
+        setTimeout(function () {
+          try { window.close(); } catch (e) {}
+        }, 300);
+        return;
+      }
+
+      showDone('Almost done', 'No sign-in token was returned by Google. Please return to Uni Route and try again.');
+    })();
+  </script>
+</body>
+</html>`;
+
+function sendOAuthCallbackPage(res: express.Response) {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  return res.status(200).send(OAUTH_CALLBACK_HTML);
+}
+
+app.get(["/auth/callback", "/auth/callback/"], (_req, res) => {
+  return sendOAuthCallbackPage(res);
+});
+
+app.get("/", (req, res, next) => {
+  const nonce = req.query?.oauth_nonce;
+  if (typeof nonce === "string" && NONCE_PATTERN.test(nonce)) {
+    return sendOAuthCallbackPage(res);
+  }
+  return next();
 });
 
 // Resilient algorithmic profile analysis fallback in case of rate limits or missing API key
@@ -673,6 +871,109 @@ app.post("/api/transcribe", async (req, res) => {
   } catch (error: any) {
     console.error("Error in transcribe:", error);
     res.status(500).json({ error: "Failed to transcribe audio", message: error.message });
+  }
+});
+
+// SAT AI Study Plan Builder Endpoint
+app.post("/api/sat-study-plan", async (req, res) => {
+  try {
+    const {
+      currentScore = 1150,
+      targetScore = 1500,
+      examDate = "2026-12-05",
+      hoursPerWeek = 8,
+      weakDomains = [],
+      errorSummary = "",
+    } = req.body || {};
+
+    const ai = getGeminiClient();
+    const todayStr = new Date().toISOString().split("T")[0];
+    const prompt = `Build a personalized Digital SAT study plan starting today (${todayStr}) up to exam date ${examDate}.
+Student profile:
+- Current estimated score: ${currentScore}
+- Target score: ${targetScore}
+- Weekly study budget: ${hoursPerWeek} hours/week
+- Priority domains / focus areas: ${Array.isArray(weakDomains) && weakDomains.length ? weakDomains.join(", ") : "Balanced Reading & Writing and Math"}
+- Error notebook summary: ${errorSummary || "No logged mistakes yet — establish diagnostic baseline and core concept drills."}
+
+Generate 14 to 20 specific, high-impact study sessions ordered chronologically. Each session must specify:
+- week (1 to 6)
+- dayLabel (use "Today" for the first session, then concise day offsets or dates like "Day 2", "Day 4", etc.)
+- scheduledDate (YYYY-MM-DD starting from ${todayStr})
+- title (clear concise task name)
+- section ("Reading & Writing", "Math", or "Full Review")
+- domain (specific official Digital SAT domain such as "Algebra", "Advanced Math", "Craft and Structure", "Information and Ideas", "Standard English Conventions", "Geometry and Trigonometry", etc.)
+- actionTab ("study-theory", "question-bank", "practice-tests", or "error-notebook")
+- durationMinutes (30 to 90)
+- notes (1 concrete tactical instruction telling the student exactly what rule, question drill, or pacing habit to execute)`;
+
+    const planModels = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
+    let lastErr: any = null;
+    let parsed: any = null;
+
+    for (const model of planModels) {
+      try {
+        const response = await callWithTimeout(
+          ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: Type.OBJECT,
+                properties: {
+                  summary: { type: Type.STRING },
+                  sessions: {
+                    type: Type.ARRAY,
+                    items: {
+                      type: Type.OBJECT,
+                      properties: {
+                        week: { type: Type.INTEGER },
+                        dayLabel: { type: Type.STRING },
+                        scheduledDate: { type: Type.STRING },
+                        title: { type: Type.STRING },
+                        section: { type: Type.STRING },
+                        domain: { type: Type.STRING },
+                        actionTab: { type: Type.STRING },
+                        durationMinutes: { type: Type.INTEGER },
+                        notes: { type: Type.STRING },
+                      },
+                      required: ["week", "dayLabel", "scheduledDate", "title", "section", "domain", "actionTab", "durationMinutes", "notes"],
+                    },
+                  },
+                },
+                required: ["summary", "sessions"],
+              },
+            },
+          }),
+          14000
+        );
+
+        const rawText = response.text || "{}";
+        parsed = JSON.parse(rawText);
+        if (parsed && Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
+          break;
+        }
+      } catch (err: any) {
+        lastErr = err;
+        console.warn(`[sat-study-plan] Model ${model} failed:`, err?.message || err);
+      }
+    }
+
+    if (!parsed || !Array.isArray(parsed.sessions) || parsed.sessions.length === 0) {
+      return res.status(503).json({
+        error: "Unable to generate AI study plan right now.",
+        message: lastErr?.message || "AI service unavailable",
+      });
+    }
+
+    return res.json(parsed);
+  } catch (error: any) {
+    console.error("Error in sat-study-plan:", error);
+    return res.status(500).json({
+      error: "Failed to build study plan",
+      message: error?.message || "Unexpected error",
+    });
   }
 });
 

@@ -38,106 +38,95 @@ export const ScholarshipPage: React.FC<ScholarshipPageProps> = ({
   }, [subView]);
 
   return (
-    <div className="relative overflow-x-hidden">
-      <AnimatePresence mode="wait">
+    <div className="relative overflow-x-clip">
+      <AnimatePresence mode="wait" initial={false}>
         {subView === 'selection' && (
           <motion.div
             key="selection"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1, ease: "easeOut" }}
+            initial={{ opacity: 0, x: -32 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20, transition: { duration: 0.14, ease: 'easeIn' } }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* 1. Track Selection Screen */}
             <div className="py-4 sm:py-8 max-w-4xl mx-auto px-2 sm:px-4">
-              
               {/* Top Navigation Row */}
-              <div className="flex items-center justify-between mb-4 sm:mb-8">
+              <div className="flex items-center justify-between mb-5 sm:mb-8">
                 <button
                   onClick={onBackToHome}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 shadow-xs text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-700 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Homepage</span>
                 </button>
 
-                <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-400">
-                  SCHOLARSHIP TRACKS
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Scholarship Tracks
                 </span>
               </div>
 
-              {/* Main Page Title Header */}
-              <div className="text-center max-w-xl mx-auto mb-6 sm:mb-12">
-                <div className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-white border border-slate-200/80 shadow-[0_2px_10px_rgba(0,0,0,0.04)] text-[9px] sm:text-[11px] font-extrabold tracking-[0.2em] text-slate-500 uppercase mb-2 sm:mb-3">
-                  SELECT YOUR PATH
-                </div>
-                <h1 className="text-xl sm:text-4xl font-extrabold text-slate-950 tracking-tight leading-tight">
+              {/* Page Header */}
+              <div className="text-center max-w-xl mx-auto mb-6 sm:mb-10">
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight text-balance">
                   Choose Your Track
                 </h1>
-                <p className="mt-1.5 sm:mt-2 text-slate-600 text-xs sm:text-base leading-relaxed">
-                  Select between university-specific admissions & aid or government-sponsored scholarship programs.
+                <p className="mt-2 text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
+                  Select between university-specific admissions and aid or government-sponsored scholarship programs.
                 </p>
               </div>
 
-              {/* 2 Prominent Academic Track Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 max-w-4xl mx-auto">
-                
-                {/* Card 1: University Track */}
-                <div
+              {/* 2 Unified Track Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
+                <button
+                  type="button"
                   onClick={() => setSubView('university')}
-                  className="bg-white text-slate-900 border-2 border-slate-200/90 rounded-xl sm:rounded-[28px] p-4 sm:p-8 shadow-xs hover:shadow-md hover:border-indigo-600 hover:bg-slate-50/80 active:bg-slate-100 cursor-pointer hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 flex flex-col justify-between min-h-0 sm:min-h-[340px] relative overflow-hidden group"
+                  className="text-left bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-0 sm:min-h-[300px] group"
                 >
-                  <div className="absolute top-0 right-0 w-36 h-36 bg-indigo-50/40 rounded-full pointer-events-none group-hover:bg-indigo-100/50 transition-colors" />
-
                   <div>
-                    <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mb-3 sm:mb-8 shadow-2xs transition-colors group-hover:bg-indigo-600 group-hover:text-white">
-                      <Building2 className="w-5 h-5 sm:w-7 sm:h-7" />
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/70 text-blue-700 dark:text-blue-400 flex items-center justify-center mb-5 transition-colors group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white">
+                      <Building2 className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
-                    <div className="inline-block text-[10px] sm:text-[11px] font-black tracking-widest text-indigo-700 uppercase mb-1 sm:mb-2">
-                      INSTITUTIONAL ADMISSIONS
-                    </div>
-                    <h2 className="text-lg sm:text-3xl font-extrabold tracking-tight text-slate-950 group-hover:text-indigo-950 mb-2 sm:mb-4 transition-colors">
+                    <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1.5">
+                      Institutional Admissions
+                    </p>
+                    <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white mb-2.5">
                       University Track
                     </h2>
-                    <p className="text-slate-600 text-xs sm:text-base leading-relaxed font-normal">
-                      Compare worldwide universities, explore degree requirements, find institutional merit scholarships, and evaluate your best academic match.
+                    <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
+                      Compare worldwide universities, explore degree requirements, find institutional merit scholarships, and review admission criteria.
                     </p>
                   </div>
 
-                  <div className="pt-4 sm:pt-8 border-t border-slate-100 group-hover:border-slate-200 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition-colors mt-4 sm:mt-0">
+                  <div className="pt-5 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                     <span>Explore Universities</span>
-                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:translate-x-1 text-indigo-600" />
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-blue-600 dark:text-blue-400" />
                   </div>
-                </div>
+                </button>
 
-                {/* Card 2: Government Track */}
-                <div
+                <button
+                  type="button"
                   onClick={() => setSubView('government')}
-                  className="bg-white text-slate-900 border-2 border-slate-200/90 rounded-xl sm:rounded-[28px] p-4 sm:p-8 shadow-xs hover:shadow-md hover:border-emerald-600 hover:bg-slate-50/80 active:bg-slate-100 cursor-pointer hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 flex flex-col justify-between min-h-0 sm:min-h-[340px] relative overflow-hidden group"
+                  className="text-left bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-0 sm:min-h-[300px] group"
                 >
-                  <div className="absolute top-0 right-0 w-36 h-36 bg-emerald-50/40 rounded-full pointer-events-none group-hover:bg-emerald-100/50 transition-colors" />
-
                   <div>
-                    <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center mb-3 sm:mb-8 shadow-2xs transition-colors group-hover:bg-emerald-600 group-hover:text-white">
-                      <Landmark className="w-5 h-5 sm:w-7 sm:h-7" />
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/70 text-blue-700 dark:text-blue-400 flex items-center justify-center mb-5 transition-colors group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white">
+                      <Landmark className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
-                    <div className="inline-block text-[10px] sm:text-[11px] font-black tracking-widest text-emerald-700 uppercase mb-1 sm:mb-2">
-                      STATE & NATIONAL FUNDING
-                    </div>
-                    <h2 className="text-lg sm:text-3xl font-extrabold tracking-tight text-slate-950 group-hover:text-emerald-950 mb-2 sm:mb-4 transition-colors">
+                    <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1.5">
+                      State & National Funding
+                    </p>
+                    <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white mb-2.5">
                       Government Track
                     </h2>
-                    <p className="text-slate-600 text-xs sm:text-base leading-relaxed font-normal">
+                    <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
                       Explore official government scholarships, national grants, fully funded bilateral sponsorships, and public higher education funding.
                     </p>
                   </div>
 
-                  <div className="pt-4 sm:pt-8 border-t border-slate-100 group-hover:border-slate-200 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-600 transition-colors mt-4 sm:mt-0">
+                  <div className="pt-5 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                     <span>Explore Government Grants</span>
-                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:translate-x-1 text-emerald-600" />
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-blue-600 dark:text-blue-400" />
                   </div>
-                </div>
-
+                </button>
               </div>
             </div>
           </motion.div>
@@ -146,13 +135,13 @@ export const ScholarshipPage: React.FC<ScholarshipPageProps> = ({
         {subView === 'university' && (
           <motion.div
             key="university"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1, ease: "easeOut" }}
+            initial={{ opacity: 0, x: -32 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20, transition: { duration: 0.14, ease: 'easeIn' } }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
             <UniversityListView
-              onBackToTracks={() => setSubView('selection')}
+              onBackToTracks={onBackToHome}
               user={user}
               onRequestAuth={onRequestAuth}
               pendingUniId={pendingUniId}
@@ -163,13 +152,13 @@ export const ScholarshipPage: React.FC<ScholarshipPageProps> = ({
         {subView === 'government' && (
           <motion.div
             key="government"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1, ease: "easeOut" }}
+            initial={{ opacity: 0, x: -32 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20, transition: { duration: 0.14, ease: 'easeIn' } }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
             <GovernmentTrackView
-              onBackToTracks={() => setSubView('selection')}
+              onBackToTracks={onBackToHome}
               user={user}
               onRequestAuth={onRequestAuth}
               pendingScholarshipId={pendingScholarshipId}
@@ -180,4 +169,3 @@ export const ScholarshipPage: React.FC<ScholarshipPageProps> = ({
     </div>
   );
 };
-

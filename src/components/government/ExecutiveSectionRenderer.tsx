@@ -51,7 +51,7 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
           <div key={`table-${i}`} className="my-3 overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 font-semibold">
+                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-semibold">
                   {headerRow.map((header, hIdx) => (
                     <th key={hIdx} className="py-2.5 pr-4 text-xs font-semibold">
                       {header}
@@ -59,11 +59,11 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {dataRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-slate-50/60 transition-colors">
+                  <tr key={rIdx} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="py-2.5 pr-4 text-slate-700 font-normal">
+                      <td key={cIdx} className="py-2.5 pr-4 text-slate-700 dark:text-slate-300 font-normal">
                         {cell}
                       </td>
                     ))}
@@ -97,13 +97,13 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
         // Render compact multi-column grid (NO CARDS!)
         blocks.push(
           <div key={`compact-num-${i}`} className="my-2.5 py-1.5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs text-slate-700">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs text-slate-700 dark:text-slate-300">
               {numItems.map((item, idx) => (
                 <div key={idx} className="flex items-baseline gap-1.5 py-0.5">
-                  <span className="text-slate-400 font-medium tabular-nums shrink-0 text-[11px]">
+                  <span className="text-slate-400 dark:text-slate-500 font-medium tabular-nums shrink-0 text-[11px]">
                     {item.num}.
                   </span>
-                  <span className="text-slate-800 font-medium truncate">
+                  <span className="text-slate-800 dark:text-slate-200 font-medium truncate">
                     {item.text}
                   </span>
                 </div>
@@ -122,14 +122,14 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
               const body = hasColon ? item.text.substring(colonIdx + 1).trim() : item.text;
 
               return (
-                <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  <span className="font-semibold text-slate-400 shrink-0 mt-0.5 tabular-nums text-xs">
+                <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <span className="font-semibold text-slate-400 dark:text-slate-500 shrink-0 mt-0.5 tabular-nums text-xs">
                     {item.num}.
                   </span>
                   <div className="flex-1">
                     {title ? (
                       <>
-                        <strong className="text-slate-900 font-semibold mr-1.5">{title}:</strong>
+                        <strong className="text-slate-900 dark:text-white font-semibold mr-1.5">{title}:</strong>
                         <span>{body}</span>
                       </>
                     ) : (
@@ -163,11 +163,11 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
       blocks.push(
         <div key={`steps-${i}`} className="my-2 space-y-2 py-1">
           {stepItems.map((st, idx) => (
-            <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <span className="text-[11px] font-semibold text-slate-500 shrink-0 mt-0.5 bg-slate-100 px-1.5 py-0.5 rounded">
+            <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300 shrink-0 mt-0.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/60 px-1.5 py-0.5 rounded">
                 {st.label}
               </span>
-              <div className="flex-1 font-medium text-slate-800">
+              <div className="flex-1 font-medium text-slate-800 dark:text-slate-200">
                 {st.text}
               </div>
             </div>
@@ -196,16 +196,16 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
 
       if (kvItems.length >= 2) {
         blocks.push(
-          <div key={`kv-group-${i}`} className="my-2.5 divide-y divide-slate-100">
+          <div key={`kv-group-${i}`} className="my-2.5 divide-y divide-slate-100 dark:divide-slate-800">
             {kvItems.map((kv, idx) => (
               <div
                 key={idx}
                 className="flex flex-col sm:flex-row sm:items-baseline justify-between py-2 gap-1 text-xs sm:text-sm"
               >
-                <span className="text-slate-500 font-medium sm:w-1/2 shrink-0">
+                <span className="text-slate-500 dark:text-slate-400 font-medium sm:w-1/2 shrink-0">
                   {kv.key}
                 </span>
-                <span className="text-slate-900 font-semibold sm:w-1/2 text-left sm:text-right">
+                <span className="text-slate-900 dark:text-slate-100 font-semibold sm:w-1/2 text-left sm:text-right">
                   {kv.value || '—'}
                 </span>
               </div>
@@ -225,9 +225,9 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
       blocks.push(
         <div
           key={`note-${i}`}
-          className="my-2.5 pl-3.5 border-l-2 border-slate-300 text-slate-600 text-xs sm:text-sm leading-relaxed"
+          className="my-2.5 pl-3.5 border-l-2 border-blue-300 dark:border-blue-700 text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed"
         >
-          <span className="font-semibold text-slate-800 block mb-0.5">
+          <span className="font-semibold text-slate-800 dark:text-slate-100 block mb-0.5">
             {cleanNote.startsWith('Note:') ? 'Note' : 'Important'}
           </span>
           <p>
@@ -247,16 +247,16 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
       const colonRest = hasColon ? bulletText.slice(colonPrefix.length + 1) : bulletText;
 
       blocks.push(
-        <div key={`bullet-${i}`} className="flex items-start gap-2 py-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0" />
+        <div key={`bullet-${i}`} className="flex items-start gap-2 py-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 mt-2 shrink-0" />
           <div className="flex-1">
             {hasColon ? (
               <>
-                <strong className="text-slate-900 font-semibold mr-1">{colonPrefix}:</strong>
-                <span className="text-slate-700">{colonRest}</span>
+                <strong className="text-slate-900 dark:text-white font-semibold mr-1">{colonPrefix}:</strong>
+                <span className="text-slate-700 dark:text-slate-300">{colonRest}</span>
               </>
             ) : (
-              <span className="text-slate-700">{bulletText}</span>
+              <span className="text-slate-700 dark:text-slate-300">{bulletText}</span>
             )}
           </div>
         </div>
@@ -269,7 +269,7 @@ export const ExecutiveSectionRenderer: React.FC<ExecutiveSectionRendererProps> =
     const cleanPara = stripEmojis(trimmed);
     if (cleanPara) {
       blocks.push(
-        <p key={`p-${i}`} className="my-2 text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+        <p key={`p-${i}`} className="my-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
           {cleanPara}
         </p>
       );

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { SatCalculatorView } from '../math/SatCalculatorView';
 import { shuffleExerciseGroupQuestions } from '../../utils/questionShuffler';
 import { InteractivePageLoader } from '../InteractivePageLoader';
+import { logSatMistake, recordQuestionAttempt } from '../../data/satHub/satHubStorage';
 import {
   Clock,
   Eye,
@@ -28,7 +29,11 @@ import {
   Columns,
   List,
   ZoomIn,
-  ZoomOut
+  ZoomOut,
+  ChevronUp,
+  ChevronDown,
+  Strikethrough,
+  MapPin
 } from 'lucide-react';
 import {
   SatDrillQuestion,
@@ -183,13 +188,28 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
   // Mobile View Mode ('split' | 'passage' | 'question') for comfortable reading on phones
   const [mobileTab, setMobileTab] = useState<'split' | 'passage' | 'question'>('split');
 
-  // UI Tool Overlays
+  // UI Tool Overlays & Bluebook Controls
   const [isGridOpen, setIsGridOpen] = useState(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [isFormulaSheetOpen, setIsFormulaSheetOpen] = useState(false);
+  const [isDirectionsOpen, setIsDirectionsOpen] = useState(false);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   const [isExitConfirmModalOpen, setIsExitConfirmModalOpen] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [eliminatorMode, setEliminatorMode] = useState(false);
+  const [eliminatedChoices, setEliminatedChoices] = useState<Record<string, string[]>>({});
+
+  // Toggle strikethrough elimination for a choice letter on a question
+  const handleToggleEliminate = (questionId: string, letter: string) => {
+    setEliminatedChoices((prev) => {
+      const current = prev[questionId] || [];
+      const exists = current.includes(letter);
+      return {
+        ...prev,
+        [questionId]: exists ? current.filter((l) => l !== letter) : [...current, letter],
+      };
+    });
+  };
 
   // Simple Embedded Calculator State
   const [calcDisplay, setCalcDisplay] = useState('0');
@@ -364,11 +384,34 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
     setIsSubmitModalOpen(false);
     setIsTransitioning(true);
 
-    // Calculate score for this module
+    // Calculate score for this module and sync activity + Error Notebook
     let correct = 0;
+    const letters = ['A', 'B', 'C', 'D'];
     moduleQuestions.forEach((q) => {
-      if (responses[q.id]?.isCorrect) {
+      const resp = responses[q.id];
+      if (resp?.isCorrect) {
         correct++;
+        recordQuestionAttempt({ isCorrect: true, points: 10 });
+      } else if (resp && resp.studentAnswer) {
+        recordQuestionAttempt({ isCorrect: false, points: 2 });
+        const correctIdx = Math.max(0, letters.indexOf((q.correctAnswer || 'A').trim().toUpperCase()));
+        const chosenIdx = letters.indexOf(resp.studentAnswer.trim().toUpperCase());
+        logSatMistake({
+          questionId: `drill_${q.id}`,
+          section: q.section === 'Math' ? 'Math' : 'R&W',
+          source: 'Practice Test',
+          domain: q.domain,
+          skill: q.skill,
+          difficulty: q.difficulty <= 2 ? 'Easy' : q.difficulty >= 4 ? 'Hard' : 'Medium',
+          passage: q.passage || q.stimulus,
+          questionText: q.questionText,
+          options: q.choices || [resp.studentAnswer, q.correctAnswer],
+          correctIndex: q.responseType === 'MCQ' ? correctIdx : 0,
+          correctAnswerText: q.choices?.[correctIdx] || q.correctAnswer,
+          selectedIndex: chosenIdx >= 0 ? chosenIdx : null,
+          selectedAnswerText: (chosenIdx >= 0 && q.choices?.[chosenIdx]) ? q.choices[chosenIdx] : resp.studentAnswer,
+          explanation: q.explanation,
+        });
       }
     });
 
@@ -525,7 +568,7 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
                   }
                 });
               }}
-              className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
+              className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Retry Fetch</span>
@@ -543,359 +586,422 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
     return typeof document !== 'undefined' ? createPortal(errorContent, document.body) : errorContent;
   }
 
+  const sectionNumberLabel = currentSection === 'Reading & Writing' ? 'Section 1' : 'Section 2';
+  const moduleDisplayTitle = `${sectionNumberLabel}, ${currentModule}: ${
+    currentSection === 'Reading & Writing' ? 'Reading and Writing' : 'Math'
+  }`;
+  const answeredInModuleCount = moduleQuestions.filter(
+    (q) => !!responses[q.id]?.studentAnswer?.trim()
+  ).length;
+  const flaggedInModuleCount = moduleQuestions.filter(
+    (q) => !!responses[q.id]?.flaggedForReview
+  ).length;
+  const isActiveFlagged = activeQuestion ? !!responses[activeQuestion.id]?.flaggedForReview : false;
+  const activeEliminated = activeQuestion ? eliminatedChoices[activeQuestion.id] || [] : [];
+
   const sessionContent = (
-    <div className="fixed inset-0 z-[99999] bg-[#f8fafc] text-slate-900 flex flex-col font-sans select-none overflow-hidden h-full h-[100dvh] w-screen max-w-full">
-      {/* Top Header Toolbar */}
-      <header className="h-12 sm:h-14 md:h-16 bg-white border-b border-slate-200/90 px-2 sm:px-4 md:px-6 flex items-center justify-between shrink-0 shadow-2xs gap-1.5 sm:gap-2 w-full max-w-full overflow-hidden">
-        {/* Left: Exit & Module Info */}
-        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0 min-w-0">
-          <button
-            onClick={() => setIsExitConfirmModalOpen(true)}
-            className="p-1 sm:p-1.5 rounded-lg sm:rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/70 transition-colors cursor-pointer shrink-0"
-            title="Save & Exit Test"
-          >
-            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </button>
-          
-          <div className="flex items-center gap-1.5 min-w-0">
-            <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-slate-950 text-white font-extrabold text-[10px] sm:text-xs flex items-center justify-center shadow-xs shrink-0">
-              U
-            </div>
-            <div className="min-w-0">
-              <div className="text-[11px] sm:text-xs md:text-sm font-black text-slate-950 tracking-tight truncate max-w-[85px] xs:max-w-[110px] sm:max-w-none">
-                <span className="sm:hidden">{currentSection === 'Reading & Writing' ? 'RW' : 'Math'} {currentModule.replace('Module ', 'M')}</span>
-                <span className="hidden sm:inline">{currentSection} — {currentModule}</span>
-              </div>
-            </div>
+    <div className="fixed inset-0 z-[99999] bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans select-none overflow-hidden h-full h-[100dvh] w-screen max-w-full">
+      {/* Authentic Bluebook Top Exam Header */}
+      <header className="relative bg-white dark:bg-slate-900 px-3 sm:px-5 md:px-6 h-16 sm:h-[70px] flex items-center justify-between shrink-0 gap-2 w-full max-w-full z-30">
+        {/* Left: Section Title & Directions Toggle */}
+        <div className="flex flex-col items-start justify-center min-w-0 flex-1">
+          <div className="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight truncate max-w-full leading-tight">
+            <span className="sm:hidden">
+              {currentSection === 'Reading & Writing' ? 'RW' : 'Math'} {currentModule.replace('Module ', 'M')}
+            </span>
+            <span className="hidden sm:inline">{moduleDisplayTitle}</span>
           </div>
-        </div>
-
-        {/* Center: Timer Bar */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-100 border border-slate-200/90 rounded-full px-2 sm:px-3 py-0.5 sm:py-1 shadow-2xs">
-            <Clock className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${timeRemaining < 300 ? 'text-rose-500 animate-pulse' : 'text-indigo-600'}`} />
-            {showTimer ? (
-              <span className={`text-[11px] sm:text-xs md:text-sm font-mono font-black ${timeRemaining < 300 ? 'text-rose-600' : 'text-slate-800'}`}>
-                {formatTime(timeRemaining)}
-              </span>
+          <button
+            onClick={() => setIsDirectionsOpen((v) => !v)}
+            className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white cursor-pointer transition-colors"
+          >
+            <span>Directions</span>
+            {isDirectionsOpen ? (
+              <ChevronUp className="w-3.5 h-3.5" />
             ) : (
-              <span className="text-[10px] sm:text-xs font-mono font-bold text-slate-400">Hidden</span>
+              <ChevronDown className="w-3.5 h-3.5" />
             )}
-            <button
-              onClick={() => setShowTimer(!showTimer)}
-              className="text-slate-400 hover:text-slate-700 ml-0.5 cursor-pointer transition-colors"
-              title={showTimer ? 'Hide Timer' : 'Show Timer'}
-            >
-              {showTimer ? <EyeOff className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> : <Eye className="w-2.5 h-2.5 sm:w-3 sm:h-3" />}
-            </button>
-          </div>
+          </button>
         </div>
 
-        {/* Right: Zoom Toggle, Tools & Question Palette */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          {/* Zoom / Text Size Toggle */}
+        {/* Center: Bluebook Timer + Hide/Show Pill */}
+        <div className="flex flex-col items-center justify-center shrink-0 px-1">
+          {showTimer ? (
+            <span
+              className={`text-base sm:text-xl font-mono-num font-bold leading-none tracking-tight ${
+                timeRemaining < 300
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-slate-900 dark:text-white'
+              }`}
+            >
+              {formatTime(timeRemaining)}
+            </span>
+          ) : (
+            <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 dark:text-slate-400 mb-0.5" />
+          )}
           <button
-            onClick={() => {
-              setZoomLevel((prev) => (prev === 'compact' ? 'standard' : prev === 'standard' ? 'large' : 'compact'));
-            }}
-            className="p-1 sm:px-2 sm:py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[10px] sm:text-xs font-bold text-slate-700 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
-            title={`Text Size: ${zoomLevel.toUpperCase()} (Click to toggle)`}
+            onClick={() => setShowTimer((v) => !v)}
+            className="mt-1 px-2.5 py-[2px] rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-300 leading-tight cursor-pointer transition-colors"
           >
-            <Type className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-600" />
-            <span className="hidden md:inline capitalize">{zoomLevel}</span>
+            {showTimer ? 'Hide' : 'Show'}
           </button>
+        </div>
 
+        {/* Right: Bluebook Tools (Calc, Ref, Text Size, Exit) */}
+        <div className="flex items-center justify-end gap-1 sm:gap-2 flex-1 min-w-0">
           {currentSection === 'Math' && (
             <>
               <button
                 onClick={() => setIsCalculatorOpen(true)}
-                className="p-1 sm:px-2 sm:py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer shrink-0"
+                className="flex flex-col items-center justify-center px-1.5 sm:px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors shrink-0"
                 title="Calculator"
               >
-                <Calculator className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-600" />
-                <span className="hidden lg:inline">Calc</span>
+                <Calculator className="w-4 h-4" />
+                <span className="hidden sm:inline text-[10px] font-semibold mt-0.5">Calculator</span>
               </button>
               <button
                 onClick={() => setIsFormulaSheetOpen(true)}
-                className="p-1 sm:px-2 sm:py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer shrink-0"
-                title="Reference Formulas"
+                className="flex flex-col items-center justify-center px-1.5 sm:px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors shrink-0"
+                title="Reference Sheet"
               >
-                <BookOpen className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600" />
-                <span className="hidden lg:inline">Ref</span>
+                <BookOpen className="w-4 h-4" />
+                <span className="hidden sm:inline text-[10px] font-semibold mt-0.5">Reference</span>
               </button>
             </>
           )}
 
-          {/* Question Palette Button */}
           <button
-            onClick={() => setIsGridOpen(true)}
-            className="px-1.5 py-1 sm:px-2.5 sm:py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] sm:text-xs font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer shrink-0"
-            title="Open Question Palette"
+            onClick={() => {
+              setZoomLevel((prev) =>
+                prev === 'compact' ? 'standard' : prev === 'standard' ? 'large' : 'compact'
+              );
+            }}
+            className="flex flex-col items-center justify-center px-1.5 sm:px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors shrink-0"
+            title={`Text Size: ${zoomLevel.toUpperCase()} (Click to cycle)`}
           >
-            <Grid className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-            <span className="font-mono tracking-tight font-black">{activeQuestionIndex + 1}/{moduleQuestions.length}</span>
+            <Type className="w-4 h-4" />
+            <span className="hidden sm:inline text-[10px] font-semibold mt-0.5 capitalize">
+              {zoomLevel === 'compact' ? 'Small' : zoomLevel === 'standard' ? 'Normal' : 'Large'}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setIsExitConfirmModalOpen(true)}
+            className="flex flex-col items-center justify-center px-1.5 sm:px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors shrink-0"
+            title="Save & Exit"
+          >
+            <X className="w-4 h-4" />
+            <span className="hidden sm:inline text-[10px] font-semibold mt-0.5">Save &amp; Exit</span>
           </button>
         </div>
+
+        {/* Directions Dropdown Panel */}
+        {isDirectionsOpen && (
+          <div className="absolute left-3 sm:left-6 top-full mt-1 w-[calc(100%-24px)] max-w-md rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-4 sm:p-5 z-50 text-left space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+              <span className="text-sm font-bold text-slate-900 dark:text-white">
+                {currentSection} Directions
+              </span>
+              <button
+                onClick={() => setIsDirectionsOpen(false)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              {currentSection === 'Reading & Writing'
+                ? 'The questions in this section address a number of important reading and writing skills. Each question includes one or more passages, which may include a table or graph. Read each passage and question carefully, and then choose the best answer to the question based on the passage(s).'
+                : 'The questions in this section address a number of important math skills. Use of a calculator is permitted for all questions. For student-produced responses, enter a simplified fraction, decimal, or integer.'}
+            </p>
+            <div className="flex justify-end">
+              <button
+                onClick={() => setIsDirectionsOpen(false)}
+                className="px-4 py-1.5 rounded-full bg-amber-300 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Main Test Content View */}
-      <main className="flex-1 overflow-y-auto md:overflow-hidden p-2 sm:p-3 md:p-4 max-w-7xl mx-auto w-full flex flex-col min-h-0">
+      {/* Signature Bluebook Dashed Top Border */}
+      <div className="bluebook-divider shrink-0" />
+
+      {/* Mobile View Switcher (when passage exists) */}
+      {activeQuestion?.passage && !isTransitioning && (
+        <div className="md:hidden flex items-center bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 shrink-0">
+          {[
+            { id: 'passage' as const, label: 'Passage' },
+            { id: 'question' as const, label: 'Question' },
+            { id: 'split' as const, label: 'Both' },
+          ].map((tab) => {
+            const active = mobileTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setMobileTab(tab.id)}
+                className={`flex-1 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-blue-700 dark:border-blue-400 text-blue-700 dark:text-blue-300'
+                    : 'border-transparent text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Main Bluebook Exam Workspace */}
+      <main className="flex-1 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden bg-white dark:bg-slate-950">
         {isTransitioning ? (
-          <div className="flex-1 bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center p-6 text-center shadow-xs">
-            <Sparkles className="w-12 h-12 text-indigo-600 animate-spin mb-4" />
-            <h2 className="text-xl font-bold text-slate-950 mb-2">Preparing Next Module...</h2>
-            <p className="text-sm text-slate-600 max-w-sm">
-              Uni Route is calculating your routing performance and loading the next section module.
+          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+            <Sparkles className="w-10 h-10 text-blue-700 dark:text-blue-400 animate-spin mb-4" />
+            <h2 className="text-xl font-bold text-slate-950 dark:text-white mb-2">
+              Preparing Next Module...
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm">
+              Calculating your routing performance and loading the next adaptive module.
             </p>
           </div>
         ) : !activeQuestion ? (
-          <div className="p-8 text-center text-slate-500">Loading module questions...</div>
+          <div className="p-8 text-center text-slate-500 dark:text-slate-400">
+            Loading module questions...
+          </div>
         ) : (
-          <div className="flex-1 flex flex-col min-h-0">
-            {/* Mobile View Selector (when passage exists) */}
-            {activeQuestion.passage && (
-              <div className="md:hidden flex items-center justify-between bg-slate-200/70 p-1 rounded-xl mb-2 shrink-0">
-                <button
-                  onClick={() => setMobileTab('passage')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                    mobileTab === 'passage'
-                      ? 'bg-white text-indigo-700 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+          <div className="flex-1 flex flex-col md:flex-row md:min-h-0 md:overflow-hidden w-full">
+            {/* Left Pane: Passage / Stimulus */}
+            {activeQuestion.passage && (mobileTab === 'passage' || mobileTab === 'split') && (
+              <div
+                ref={passageScrollRef}
+                className="w-full md:w-1/2 md:h-full md:overflow-y-auto md:border-r-2 border-b md:border-b-0 border-dashed md:border-solid border-slate-300 dark:border-slate-700 px-5 sm:px-8 md:px-10 py-6 md:py-8 shrink-0 md:shrink"
+              >
+                <div
+                  className={`${
+                    zoomLevel === 'compact'
+                      ? 'text-[14px] sm:text-[15px] leading-[1.75]'
+                      : zoomLevel === 'standard'
+                      ? 'text-[15.5px] sm:text-[16.5px] leading-[1.8]'
+                      : 'text-[17px] sm:text-[18.5px] leading-[1.85]'
+                  } text-slate-900 dark:text-slate-100 font-serif whitespace-pre-line max-w-[65ch] mx-auto`}
                 >
-                  <FileText className="w-3 h-3" />
-                  <span>Passage</span>
-                </button>
-                <button
-                  onClick={() => setMobileTab('question')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                    mobileTab === 'question'
-                      ? 'bg-white text-indigo-700 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <List className="w-3 h-3" />
-                  <span>Question & Choices</span>
-                </button>
-                <button
-                  onClick={() => setMobileTab('split')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                    mobileTab === 'split'
-                      ? 'bg-white text-indigo-700 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Columns className="w-3 h-3" />
-                  <span>Both</span>
-                </button>
+                  {activeQuestion.passage}
+                </div>
               </div>
             )}
 
-            {/* Content Container (Split Grid on Desktop, Responsive on Mobile) */}
-            <div className="flex-1 flex flex-col md:flex-row gap-2.5 sm:gap-4 overflow-hidden min-h-0">
-              {/* Left Pane: Passage or Context Stimulus */}
-              {activeQuestion.passage && (mobileTab === 'passage' || mobileTab === 'split') && (
-                <div
-                  ref={passageScrollRef}
-                  className={`md:w-1/2 bg-white border border-slate-200/90 rounded-xl sm:rounded-2xl md:rounded-3xl p-3 sm:p-5 md:p-6 overflow-y-auto shadow-2xs flex flex-col scroll-smooth min-h-0 ${
-                    mobileTab === 'split' ? 'max-h-[30vh] md:max-h-full shrink-0 md:shrink' : 'flex-1'
-                  }`}
+            {/* Right Pane: Bluebook Question Header Strip + Prompt + Choices */}
+            {(mobileTab === 'question' || mobileTab === 'split' || !activeQuestion.passage) && (
+              <div
+                ref={questionScrollRef}
+                className={`w-full md:h-full md:overflow-y-auto px-5 sm:px-8 md:px-10 py-5 md:py-8 ${
+                  activeQuestion.passage ? 'md:w-1/2' : 'max-w-3xl mx-auto'
+                }`}
+              >
+                <motion.div
+                  key={activeQuestion.id}
+                  initial={{ opacity: 0.9 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.08 }}
+                  className="max-w-[65ch] mx-auto w-full pb-6"
                 >
-                  <div className="flex items-center justify-between mb-2 sm:mb-3">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/60 text-[10px] sm:text-[11px] font-bold text-indigo-700 w-fit">
-                      <FileText className="w-3 h-3 text-indigo-600" />
-                      <span>Passage Text</span>
+                  {/* Authentic Bluebook Question Number Bar */}
+                  <div className="flex items-center justify-between gap-2 bg-slate-100 dark:bg-slate-800/80 border-b-2 border-dashed border-slate-300 dark:border-slate-600 pr-2 mb-4">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-8 h-8 bg-slate-900 dark:bg-blue-600 text-white font-bold text-sm flex items-center justify-center shrink-0 font-mono-num">
+                        {activeQuestionIndex + 1}
+                      </span>
+
+                      <button
+                        onClick={handleToggleFlag}
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold py-1.5 px-1 cursor-pointer transition-colors whitespace-nowrap ${
+                          isActiveFlagged
+                            ? 'text-rose-700 dark:text-rose-400'
+                            : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                        }`}
+                        title="Shortcut: F"
+                      >
+                        <Bookmark
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isActiveFlagged ? 'fill-rose-600 text-rose-600 dark:fill-rose-400 dark:text-rose-400' : ''
+                          }`}
+                        />
+                        <span>{isActiveFlagged ? 'Marked for Review' : 'Mark for Review'}</span>
+                      </button>
                     </div>
 
-                    {mobileTab === 'passage' && (
+                    {/* ABC Option Eliminator (Strikethrough) Toggle */}
+                    {activeQuestion.responseType === 'MCQ' && activeQuestion.choices && (
                       <button
-                        onClick={() => setMobileTab('question')}
-                        className="md:hidden text-[11px] font-bold text-indigo-600 flex items-center gap-1 hover:underline cursor-pointer"
+                        onClick={() => setEliminatorMode((v) => !v)}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-bold cursor-pointer transition-colors shrink-0 ${
+                          eliminatorMode
+                            ? 'bg-blue-700 border-blue-700 text-white'
+                            : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        }`}
+                        title="Toggle Option Eliminator (cross out wrong choices)"
                       >
-                        <span>View Question</span>
-                        <ArrowRight className="w-3 h-3" />
+                        <span className="line-through tracking-tight">ABC</span>
                       </button>
                     )}
                   </div>
+
+                  {/* Subtle Domain / Skill Metadata */}
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-3">
+                    {activeQuestion.domain} · {activeQuestion.skill}
+                  </div>
+
+                  {/* Question Prompt */}
                   <div
                     className={`${
                       zoomLevel === 'compact'
-                        ? 'text-xs sm:text-[13.5px] leading-relaxed'
+                        ? 'text-[14.5px] sm:text-[15.5px] mb-5'
                         : zoomLevel === 'standard'
-                        ? 'text-[13.5px] sm:text-[15px] leading-relaxed'
-                        : 'text-sm sm:text-base leading-relaxed'
-                    } text-slate-800 font-serif whitespace-pre-line space-y-3`}
+                        ? 'text-[15.5px] sm:text-[16.5px] mb-6'
+                        : 'text-[17px] sm:text-[18px] mb-7'
+                    } font-medium text-slate-950 dark:text-white leading-relaxed`}
                   >
-                    {activeQuestion.passage}
+                    {activeQuestion.questionText}
                   </div>
-                </div>
-              )}
 
-              {/* Right Pane: Question & Choices */}
-              {(mobileTab === 'question' || mobileTab === 'split' || !activeQuestion.passage) && (
-                <div
-                  ref={questionScrollRef}
-                  className={`flex-1 bg-white border border-slate-200/90 rounded-xl sm:rounded-2xl md:rounded-3xl p-3 sm:p-5 md:p-6 overflow-y-auto shadow-2xs flex flex-col justify-between scroll-smooth min-h-0 ${
-                    !activeQuestion.passage ? 'max-w-3xl mx-auto w-full' : ''
-                  }`}
-                >
-                  <motion.div
-                    key={activeQuestion.id}
-                    initial={{ opacity: 0.85 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.08 }}
-                    className="flex flex-col justify-between flex-1"
-                  >
-                    <div>
-                      {/* Question Header & Flag Toggle */}
-                      <div className="flex items-center justify-between mb-2.5 sm:mb-3 pb-2 sm:pb-3 border-b border-slate-100">
-                        <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-slate-950 text-white font-black text-[11px] sm:text-xs flex items-center justify-center shadow-xs">
-                            {activeQuestionIndex + 1}
-                          </span>
-                          <span className="text-[11px] sm:text-xs font-bold text-slate-500 truncate max-w-[180px] sm:max-w-none">
-                            {activeQuestion.domain} • {activeQuestion.skill}
-                          </span>
-                        </div>
+                  {/* Answer Choices (Bluebook crisp rectangular rows) */}
+                  {activeQuestion.responseType === 'MCQ' && activeQuestion.choices ? (
+                    <div className="space-y-3">
+                      {activeQuestion.choices.map((choiceText, index) => {
+                        const letter = ['A', 'B', 'C', 'D'][index];
+                        const isSelected = responses[activeQuestion.id]?.studentAnswer === letter;
+                        const isEliminated = activeEliminated.includes(letter);
 
-                        <div className="flex items-center gap-2">
-                          {activeQuestion.passage && mobileTab === 'question' && (
+                        return (
+                          <div key={letter} className="flex items-center gap-2">
                             <button
-                              onClick={() => setMobileTab('passage')}
-                              className="md:hidden px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                              type="button"
+                              onClick={() => handleAnswerSelect(letter)}
+                              className={`flex-1 rounded-lg border-[1.5px] px-3.5 sm:px-4 py-3 text-left flex items-start gap-3 transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'border-blue-700 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-500/15 text-slate-950 dark:text-white'
+                                  : isEliminated
+                                  ? 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500'
+                                  : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-blue-600 dark:hover:border-blue-500 text-slate-900 dark:text-slate-100'
+                              }`}
                             >
-                              <FileText className="w-3 h-3" />
-                              <span>Passage</span>
-                            </button>
-                          )}
-
-                          <button
-                            onClick={handleToggleFlag}
-                            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                              responses[activeQuestion.id]?.flaggedForReview
-                                ? 'bg-amber-50 text-amber-800 border border-amber-300 shadow-2xs'
-                                : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200/60'
-                            }`}
-                          >
-                            <Bookmark className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                            <span>{responses[activeQuestion.id]?.flaggedForReview ? 'Flagged' : 'Flag'}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Question Text */}
-                      <div
-                        className={`${
-                          zoomLevel === 'compact'
-                            ? 'text-[12.5px] sm:text-[14.5px] mb-3 sm:mb-4'
-                            : zoomLevel === 'standard'
-                            ? 'text-[13.5px] sm:text-base mb-4 sm:mb-6'
-                            : 'text-sm sm:text-lg mb-5 sm:mb-7'
-                        } font-bold text-slate-950 leading-snug`}
-                      >
-                        {activeQuestion.questionText}
-                      </div>
-
-                      {/* Answer Inputs */}
-                      {activeQuestion.responseType === 'MCQ' && activeQuestion.choices ? (
-                        <div className={zoomLevel === 'compact' ? 'space-y-1.5 sm:space-y-2.5' : 'space-y-2.5 sm:space-y-3'}>
-                          {activeQuestion.choices.map((choiceText, index) => {
-                            const letter = ['A', 'B', 'C', 'D'][index];
-                            const isSelected = responses[activeQuestion.id]?.studentAnswer === letter;
-
-                            return (
-                              <div
-                                key={letter}
-                                onClick={() => handleAnswerSelect(letter)}
-                                className={`rounded-xl border transition-all cursor-pointer flex items-center ${
-                                  zoomLevel === 'compact'
-                                    ? 'p-2 sm:p-3 gap-2.5 text-xs sm:text-[13.5px]'
-                                    : zoomLevel === 'standard'
-                                    ? 'p-3 sm:p-4 gap-3 text-xs sm:text-sm'
-                                    : 'p-3.5 sm:p-4.5 gap-3.5 text-sm sm:text-base'
-                                } font-medium ${
+                              <span
+                                className={`w-6 h-6 rounded-full border-[1.5px] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors font-mono-num ${
                                   isSelected
-                                    ? 'border-2 border-indigo-600 bg-indigo-50/80 text-indigo-950 font-bold shadow-xs ring-2 ring-indigo-500/20'
-                                    : 'border-slate-200/90 bg-white hover:border-indigo-300 hover:bg-slate-50/80 text-slate-800 shadow-2xs'
+                                    ? 'bg-blue-700 dark:bg-blue-600 border-blue-700 dark:border-blue-600 text-white'
+                                    : isEliminated
+                                    ? 'border-slate-300 dark:border-slate-700 text-slate-400 line-through'
+                                    : 'border-slate-700 dark:border-slate-400 text-slate-900 dark:text-slate-100'
                                 }`}
                               >
-                                <span
-                                  className={`rounded-full font-bold flex items-center justify-center shrink-0 transition-all ${
-                                    zoomLevel === 'compact'
-                                      ? 'w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 text-[11px] sm:text-xs'
-                                      : 'w-6.5 h-6.5 sm:w-7 sm:h-7 text-xs'
-                                  } ${
-                                    isSelected
-                                      ? 'bg-indigo-600 border border-indigo-600 text-white shadow-xs'
-                                      : 'bg-slate-100 border border-slate-300 text-slate-700'
-                                  }`}
-                                >
-                                  {letter}
-                                </span>
-                                <span className="flex-1 leading-snug">{choiceText.replace(/^[A-D]\)\s*/, '')}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        /* Student Produced Response (SPR) Input */
-                        <div className="space-y-2 bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-3 sm:p-4">
-                          <label className="block text-xs font-bold text-slate-700 mb-1">
-                            Student-Produced Response (Enter fraction, decimal, or integer):
-                          </label>
-                          <input
-                            type="text"
-                            value={responses[activeQuestion.id]?.studentAnswer || ''}
-                            onChange={(e) => handleAnswerSelect(e.target.value)}
-                            placeholder="e.g. 123.75 or 7"
-                            className="w-full bg-white border border-slate-300 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-slate-900 font-mono font-bold focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none shadow-2xs"
-                          />
-                        </div>
-                      )}
+                                {letter}
+                              </span>
+                              <span
+                                className={`flex-1 leading-snug ${
+                                  zoomLevel === 'compact'
+                                    ? 'text-[13.5px] sm:text-[14.5px]'
+                                    : zoomLevel === 'standard'
+                                    ? 'text-[14.5px] sm:text-[15.5px]'
+                                    : 'text-[16px] sm:text-[17px]'
+                                } ${isEliminated ? 'line-through opacity-60' : ''}`}
+                              >
+                                {choiceText.replace(/^[A-D]\)\s*/, '')}
+                              </span>
+                            </button>
+
+                            {eliminatorMode && (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleEliminate(activeQuestion.id, letter)}
+                                className={`w-8 h-8 rounded-full border text-[11px] font-bold flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                                  isEliminated
+                                    ? 'border-slate-900 dark:border-blue-500 bg-slate-900 dark:bg-blue-600 text-white'
+                                    : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                }`}
+                                title={isEliminated ? `Undo eliminate ${letter}` : `Eliminate ${letter}`}
+                              >
+                                {isEliminated ? '↺' : <Strikethrough className="w-3.5 h-3.5" />}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                  </motion.div>
-                </div>
-              )}
-            </div>
+                  ) : (
+                    /* Student-Produced Response (SPR) Input */
+                    <div className="space-y-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-4">
+                      <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+                        Student-Produced Response (Enter a fraction, decimal, or integer):
+                      </label>
+                      <input
+                        type="text"
+                        value={responses[activeQuestion.id]?.studentAnswer || ''}
+                        onChange={(e) => handleAnswerSelect(e.target.value)}
+                        placeholder="e.g. 123.75 or 7/2"
+                        className="w-full max-w-xs bg-white dark:bg-slate-950 border-[1.5px] border-slate-400 dark:border-slate-600 rounded-md px-3.5 py-2.5 text-base text-slate-950 dark:text-white font-mono-num font-bold focus:border-blue-700 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                      />
+                    </div>
+                  )}
+                </motion.div>
+              </div>
+            )}
           </div>
         )}
       </main>
 
-      {/* Bottom Footer Navigation Bar (Guaranteed Sticky & Always Visible) */}
-      <footer className="h-14 sm:h-16 bg-white border-t border-slate-200/90 px-3 sm:px-6 flex items-center justify-between shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40">
-        <button
-          onClick={() => setActiveQuestionIndex((prev) => Math.max(0, prev - 1))}
-          disabled={activeQuestionIndex === 0}
-          className="px-3 sm:px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-200/70 shadow-2xs"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Back</span>
-        </button>
+      {/* Signature Bluebook Dashed Bottom Border */}
+      <div className="bluebook-divider shrink-0" />
 
-        <div className="flex items-center gap-2 sm:gap-3">
+      {/* Authentic Bluebook Bottom Footer Bar */}
+      <footer className="h-14 sm:h-16 bg-white dark:bg-slate-900 px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 gap-2">
+        {/* Left: Student / Platform label */}
+        <div className="hidden sm:flex items-center flex-1 min-w-0">
+          <span className="text-xs md:text-sm font-bold text-slate-900 dark:text-white truncate">
+            Uni Route SAT
+          </span>
+        </div>
+
+        {/* Center: Signature Dark Question Navigator Button */}
+        <div className="flex items-center justify-start sm:justify-center flex-1 sm:flex-initial">
           <button
-            onClick={() => setIsExitConfirmModalOpen(true)}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+            onClick={() => setIsGridOpen(true)}
+            className="px-3.5 sm:px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs sm:text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap font-mono-num"
           >
-            <Save className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="hidden sm:inline">Save & Exit</span>
+            <span>
+              Question {activeQuestionIndex + 1} of {moduleQuestions.length}
+            </span>
+            <ChevronUp className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Right: Bluebook Back & Next Pill Buttons */}
+        <div className="flex items-center justify-end gap-2 sm:flex-1">
+          <button
+            onClick={() => setActiveQuestionIndex((prev) => Math.max(0, prev - 1))}
+            disabled={activeQuestionIndex === 0}
+            className="px-4 sm:px-5 py-2 rounded-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none text-blue-700 dark:text-blue-400 text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+          >
+            Back
           </button>
 
           {activeQuestionIndex < moduleQuestions.length - 1 ? (
             <button
-              onClick={() => setActiveQuestionIndex((prev) => Math.min(moduleQuestions.length - 1, prev + 1))}
-              className="px-5 sm:px-7 py-2 sm:py-2.5 rounded-xl bg-slate-950 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer shadow-sm hover:shadow-indigo-500/20"
+              onClick={() =>
+                setActiveQuestionIndex((prev) => Math.min(moduleQuestions.length - 1, prev + 1))
+              }
+              className="px-5 sm:px-7 py-2 rounded-full bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
             >
-              <span>Next</span>
-              <ChevronRight className="w-4 h-4" />
+              Next
             </button>
           ) : (
             <button
               onClick={() => setIsSubmitModalOpen(true)}
-              className="px-5 sm:px-7 py-2 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+              className="px-5 sm:px-6 py-2 rounded-full bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
             >
-              <span>Submit Module</span>
-              <CheckCircle2 className="w-4 h-4" />
+              Review &amp; Submit
             </button>
           )}
         </div>
@@ -904,36 +1010,38 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
       {/* Save & Exit Confirmation Modal */}
       <AnimatePresence>
         {isExitConfirmModalOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-center justify-center p-4">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl text-slate-900"
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl text-slate-900 dark:text-slate-100"
             >
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center mx-auto">
-                <Save className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/25 flex items-center justify-center mx-auto">
+                <Save className="w-5 h-5" />
               </div>
 
               <div>
-                <h3 className="text-base font-black text-slate-950 mb-1">Save Progress & Exit?</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Your current section, answered questions, and timer are automatically saved. You can resume this drill at any time from the hub.
+                <h3 className="text-base font-bold text-slate-950 dark:text-white mb-1">
+                  Save Progress &amp; Exit?
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Your current module, answered questions, and timer are automatically saved so you can resume anytime.
                 </p>
               </div>
 
               <div className="flex gap-2 pt-2">
                 <button
                   onClick={() => setIsExitConfirmModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer border border-slate-200"
+                  className="flex-1 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer"
                 >
                   Keep Testing
                 </button>
                 <button
                   onClick={onExit}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-950 hover:bg-black text-white font-bold text-xs transition-colors cursor-pointer shadow-xs"
+                  className="flex-1 py-2.5 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors cursor-pointer"
                 >
-                  Save & Exit
+                  Save &amp; Exit
                 </button>
               </div>
             </motion.div>
@@ -941,33 +1049,62 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Question Grid / Palette Modal Drawer */}
+      {/* Authentic Bluebook Question Navigator Popover */}
       <AnimatePresence>
         {isGridOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 z-50 bg-slate-950/35 flex items-end sm:items-center justify-center p-3 sm:p-4"
+            onClick={() => setIsGridOpen(false)}
+          >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl text-slate-900"
+              initial={{ y: 12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 12, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl text-slate-900 dark:text-slate-100 mb-14 sm:mb-0"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="text-base font-black text-slate-950 flex items-center gap-2">
-                  <Grid className="w-4 h-4 text-indigo-600" />
-                  <span>Question Navigator</span>
-                </h3>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-slate-950 dark:text-white leading-snug">
+                    {moduleDisplayTitle}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono-num">
+                    {answeredInModuleCount} of {moduleQuestions.length} answered · {flaggedInModuleCount} marked
+                  </p>
+                </div>
                 <button
                   onClick={() => setIsGridOpen(false)}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer transition-colors"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-5 sm:grid-cols-6 gap-2.5 max-h-[55vh] overflow-y-auto p-1">
+              {/* Legend */}
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 py-2 border-y border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-slate-800 dark:text-slate-200" />
+                  Current
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3.5 h-3.5 rounded-[3px] border border-dashed border-slate-500 dark:border-slate-400 inline-block" />
+                  Unanswered
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3.5 h-3.5 rounded-[3px] bg-blue-700 inline-block" />
+                  Answered
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Bookmark className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
+                  For Review
+                </span>
+              </div>
+
+              {/* Question Number Grid */}
+              <div className="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-[45vh] overflow-y-auto p-1">
                 {moduleQuestions.map((q, idx) => {
                   const resp = responses[q.id];
-                  const isAnswered = !!resp?.studentAnswer;
+                  const isAnswered = !!resp?.studentAnswer?.trim();
                   const isFlagged = !!resp?.flaggedForReview;
                   const isCurrent = idx === activeQuestionIndex;
 
@@ -978,36 +1115,35 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
                         setActiveQuestionIndex(idx);
                         setIsGridOpen(false);
                       }}
-                      className={`h-11 rounded-xl font-bold text-xs flex flex-col items-center justify-center relative transition-all cursor-pointer ${
+                      className={`h-9 rounded-[4px] font-bold text-xs flex items-center justify-center relative cursor-pointer transition-colors font-mono-num ${
                         isCurrent
-                          ? 'ring-2 ring-indigo-500 bg-slate-950 text-white shadow-xs font-black'
-                          : isAnswered
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold'
-                          : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 font-semibold'
+                          ? 'ring-2 ring-slate-900 dark:ring-white ring-offset-1 dark:ring-offset-slate-900 '
+                          : ''
+                      }${
+                        isAnswered
+                          ? 'bg-blue-700 text-white border border-blue-700 hover:bg-blue-800'
+                          : 'bg-white dark:bg-slate-950 text-blue-700 dark:text-blue-400 border border-dashed border-slate-400 dark:border-slate-600 hover:border-blue-600'
                       }`}
                     >
-                      <span>{idx + 1}</span>
+                      {idx + 1}
                       {isFlagged && (
-                        <span className="w-2 h-2 rounded-full bg-amber-500 absolute top-1 right-1" />
+                        <Bookmark className="w-3 h-3 fill-rose-600 text-rose-600 absolute -top-1.5 -right-1" />
                       )}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
-                  <span>Answered</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-300" />
-                  <span>Unanswered</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                  <span>Flagged</span>
-                </div>
+              <div className="flex justify-center pt-1">
+                <button
+                  onClick={() => {
+                    setIsGridOpen(false);
+                    setIsSubmitModalOpen(true);
+                  }}
+                  className="px-6 py-2 rounded-full border-[1.5px] border-blue-700 dark:border-blue-500 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-xs font-bold cursor-pointer transition-colors"
+                >
+                  Go to Review &amp; Submit
+                </button>
               </div>
             </motion.div>
           </div>
@@ -1024,42 +1160,42 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
       {/* Formula Reference Sheet Modal */}
       <AnimatePresence>
         {isFormulaSheetOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-center justify-center p-4">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[80vh] overflow-y-auto text-slate-900"
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[80vh] overflow-y-auto text-slate-900 dark:text-slate-100"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-black text-slate-950 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-white flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   <span>SAT Math Reference Sheet</span>
                 </h3>
                 <button
                   onClick={() => setIsFormulaSheetOpen(false)}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs text-slate-700">
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="font-bold text-emerald-700 block mb-1">Circles & Area</span>
-                  <p className="font-mono text-slate-900">A = πr², C = 2πr</p>
+              <div className="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+                <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="font-bold text-blue-700 dark:text-blue-400 block mb-1">Circles &amp; Area</span>
+                  <p className="font-mono-num text-slate-900 dark:text-slate-100">A = πr², C = 2πr</p>
                 </div>
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="font-bold text-emerald-700 block mb-1">Rectangles & Triangles</span>
-                  <p className="font-mono text-slate-900">A = lw, A = ½bh, c² = a² + b²</p>
+                <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="font-bold text-blue-700 dark:text-blue-400 block mb-1">Rectangles &amp; Triangles</span>
+                  <p className="font-mono-num text-slate-900 dark:text-slate-100">A = lw, A = ½bh, c² = a² + b²</p>
                 </div>
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="font-bold text-emerald-700 block mb-1">Special Right Triangles</span>
-                  <p className="font-mono text-slate-900">30°-60°-90°: x, x√3, 2x | 45°-45°-90°: x, x, x√2</p>
+                <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="font-bold text-blue-700 dark:text-blue-400 block mb-1">Special Right Triangles</span>
+                  <p className="font-mono-num text-slate-900 dark:text-slate-100">30°-60°-90°: x, x√3, 2x | 45°-45°-90°: x, x, x√2</p>
                 </div>
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="font-bold text-emerald-700 block mb-1">3D Volume</span>
-                  <p className="font-mono text-slate-900">Prism: V = lwh, Cylinder: V = πr²h, Sphere: V = ⁴⁄₃πr³, Cone: V = ⅓πr²h</p>
+                <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="font-bold text-blue-700 dark:text-blue-400 block mb-1">3D Volume</span>
+                  <p className="font-mono-num text-slate-900 dark:text-slate-100">Prism: V = lwh, Cylinder: V = πr²h, Sphere: V = ⁴⁄₃πr³, Cone: V = ⅓πr²h</p>
                 </div>
               </div>
             </motion.div>
@@ -1070,36 +1206,39 @@ export const SatDrillSession: React.FC<SatDrillSessionProps> = ({
       {/* Submit Confirmation Modal */}
       <AnimatePresence>
         {isSubmitModalOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-center justify-center p-4">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl text-slate-900"
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl text-slate-900 dark:text-slate-100"
             >
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center mx-auto">
-                <AlertCircle className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/25 flex items-center justify-center mx-auto">
+                <AlertCircle className="w-5 h-5" />
               </div>
 
               <div>
-                <h3 className="text-base font-black text-slate-950 mb-1">Submit {currentModule}?</h3>
-                <p className="text-xs text-slate-600">
-                  You have answered {Object.keys(responses).length} of {moduleQuestions.length} questions in this module.
+                <h3 className="text-base font-bold text-slate-950 dark:text-white mb-1">
+                  Submit {currentModule}?
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-mono-num">
+                  You have answered {answeredInModuleCount} of {moduleQuestions.length} questions in this module
+                  {flaggedInModuleCount > 0 ? ` (${flaggedInModuleCount} marked for review)` : ''}.
                 </p>
               </div>
 
               <div className="flex gap-2 pt-2">
                 <button
                   onClick={() => setIsSubmitModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer border border-slate-200"
+                  className="flex-1 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer"
                 >
                   Return to Test
                 </button>
                 <button
                   onClick={handleConfirmSubmitModule}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-xs"
+                  className="flex-1 py-2.5 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors cursor-pointer"
                 >
-                  Confirm & Continue
+                  Submit Module
                 </button>
               </div>
             </motion.div>
